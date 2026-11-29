@@ -3,7 +3,55 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Webnocks — Global IT Conglomerate</title>
+
+<!-- PRIMARY SEO META TAGS -->
+<title>Webnocks | Best SEO, Web Development & AI Automation Agency</title>
+<meta name="description" content="Grow your business online with Webnocks. We offer result-driven SEO services, custom web development, AI automation, lead generation & data intelligence across 20+ countries."/>
+<meta name="keywords" content="SEO Agency, Web Development Company, AI Automation Services, B2B Lead Generation, Data Intelligence, Power BI Dashboards, Webnocks, Digital Growth Agency"/>
+<meta name="author" content="Abhijeet Singh Kushwaha - Webnocks"/>
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+<link rel="canonical" href="https://webnocks.work/"/>
+
+<!-- OPEN GRAPH / SOCIAL MEDIA META TAGS -->
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://webnocks.work/"/>
+<meta property="og:title" content="Webnocks | Best SEO, Web Development & AI Automation Agency"/>
+<meta property="og:description" content="SEO, Websites & AI-powered solutions to bring you real customers — across 20+ countries worldwide."/>
+<meta property="og:site_name" content="Webnocks"/>
+
+<!-- TWITTER CARD META TAGS -->
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:url" content="https://webnocks.work/"/>
+<meta name="twitter:title" content="Webnocks | SEO, Web Development & AI Automation Agency"/>
+<meta name="twitter:description" content="We don't just build websites, we grow your business online. Serving 500+ global clients."/>
+
+<!-- SCHEMA MARKUP (JSON-LD FOR GOOGLE RICH RESULTS) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Webnocks",
+  "url": "https://webnocks.work/",
+  "description": "Global Digital Growth Agency specializing in SEO Services, Custom Web Development, AI Automation, Data Intelligence, and B2B Lead Generation.",
+  "founder": {
+    "@type": "Person",
+    "name": "Abhijeet Singh Kushwaha",
+    "jobTitle": "Founder & CTO"
+  },
+  "telephone": "+91-7068252052",
+  "email": "admin@webnocks.work",
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "IN"
+  },
+  "areaServed": ["US", "GB", "AU", "CA", "DE", "IN", "AE", "SG"],
+  "sameAs": [
+    "https://instagram.com/webnocks.work"
+  ],
+  "priceRange": "₹15,000 - ₹1,00,000+"
+}
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
 <style>
@@ -43,7 +91,7 @@ button{cursor:pointer;font-family:inherit}
 ::-webkit-scrollbar-thumb{background:var(--gold-dark);border-radius:4px}
 
 /* ===== TICKER ===== */
-#ticker{background:linear-gradient(90deg,var(--gold-dark),#6B4F0F,var(--gold-dark));border-bottom:1px solid var(--gold-dark);padding:5px 0;overflow:hidden;white-space:nowrap;position:relative;z-index:200}
+#ticker{background:linear-gradient(90deg,var(--gold-dark),#6B4F0F,var(--gold-dark));border-bottom:1px solid var(--gold-dark);padding:5px 0;overflow:hidden;white-space:nowrap;position:relative;z-index:200;margin-top:72px}
 .ticker-wrap{display:flex}
 .ticker-inner{display:inline-flex;animation:marquee 28s linear infinite;gap:0}
 .ticker-inner span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--gold-light);padding:0 28px}
@@ -424,7 +472,7 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
 <body>
 
 <!-- TICKER -->
-<div id="ticker" style="position:relative;z-index:200;margin-top:72px" id="ticker-bar">
+<div id="ticker">
   <div class="ticker-wrap">
     <div class="ticker-inner" id="t1">
       <span>AI Automation</span><span>SEO Services</span><span>Web Development</span>
@@ -440,27 +488,27 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
 <!-- NAV -->
 <nav id="navbar">
   <div class="nav-inner">
-    <a class="nav-logo" onclick="show('home')">Webnocks</a>
+    <a class="nav-logo" href="#home" onclick="show('home')">Webnocks</a>
     <div class="nav-links" id="navLinks">
-      <a onclick="show('home')" id="nav-home" class="active">Home</a>
-      <a onclick="show('services')" id="nav-services">Services</a>
-      <a onclick="show('portfolio')" id="nav-portfolio">Portfolio</a>
-      <a onclick="show('aiprompts')" id="nav-aiprompts">AI Prompts</a>
-      <a onclick="show('pricing')" id="nav-pricing">Pricing</a>
-      <a onclick="show('vision')" id="nav-vision">Vision</a>
-      <a onclick="show('about')" id="nav-about">About</a>
-      <a onclick="show('careers')" id="nav-careers">Careers</a>
-      <a onclick="show('contact')" id="nav-contact">Contact</a>
+      <a href="#home" onclick="show('home')" id="nav-home" class="active">Home</a>
+      <a href="#services" onclick="show('services')" id="nav-services">Services</a>
+      <a href="#portfolio" onclick="show('portfolio')" id="nav-portfolio">Portfolio</a>
+      <a href="#aiprompts" onclick="show('aiprompts')" id="nav-aiprompts">AI Prompts</a>
+      <a href="#pricing" onclick="show('pricing')" id="nav-pricing">Pricing</a>
+      <a href="#vision" onclick="show('vision')" id="nav-vision">Vision</a>
+      <a href="#about" onclick="show('about')" id="nav-about">About</a>
+      <a href="#careers" onclick="show('careers')" id="nav-careers">Careers</a>
+      <a href="#contact" onclick="show('contact')" id="nav-contact">Contact</a>
     </div>
     <button class="nav-cta" onclick="show('bookcall')">Free Consultation</button>
     <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button>
   </div>
   <div class="mobile-menu" id="mobileMenu" style="display:none">
-    <a onclick="show('home')">Home</a><a onclick="show('services')">Services</a>
-    <a onclick="show('portfolio')">Portfolio</a><a onclick="show('aiprompts')">AI Prompts</a>
-    <a onclick="show('pricing')">Pricing</a><a onclick="show('vision')">Vision</a>
-    <a onclick="show('about')">About</a><a onclick="show('careers')">Careers</a>
-    <a onclick="show('contact')">Contact</a>
+    <a href="#home" onclick="show('home')">Home</a><a href="#services" onclick="show('services')">Services</a>
+    <a href="#portfolio" onclick="show('portfolio')">Portfolio</a><a href="#aiprompts" onclick="show('aiprompts')">AI Prompts</a>
+    <a href="#pricing" onclick="show('pricing')">Pricing</a><a href="#vision" onclick="show('vision')">Vision</a>
+    <a href="#about" onclick="show('about')">About</a><a href="#careers" onclick="show('careers')">Careers</a>
+    <a href="#contact" onclick="show('contact')">Contact</a>
     <button class="nav-cta" onclick="show('bookcall')">Free Consultation</button>
   </div>
 </nav>
@@ -480,12 +528,12 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
       <div class="hero-grid-overlay"></div>
     </div>
     <div class="hero-content">
-      <div class="hero-badge">Global Digital Growth Agency</div>
+      <div class="hero-badge">Global Digital Growth, SEO & AI Agency</div>
       <h1 class="hero-title serif">
         We don't just build <span class="grad-gold">websites,</span><br/>
         we grow your <span class="grad-blue">business online.</span>
       </h1>
-      <p class="hero-sub">SEO, Websites &amp; AI-powered solutions to bring you real customers — across 20+ countries worldwide.</p>
+      <p class="hero-sub">Result-driven SEO, Custom Websites &amp; AI-powered automation solutions to bring you real customers — across 20+ countries worldwide.</p>
       <div class="hero-btns">
         <button class="btn-gold" onclick="show('bookcall')">Get Free Consultation →</button>
         <button class="btn-outline-b" onclick="show('services')">View Our Services</button>
@@ -875,7 +923,7 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
         <div class="founder-av"><div class="founder-av-inner"><div class="founder-initials">AK</div></div></div>
       </div>
       <div>
-        <h1 class="serif" style="font-size:clamp(28px,4vw,52px);margin-bottom:8px">Abhijeet Singh Kushwaha</h1>
+        <h2 class="serif" style="font-size:clamp(28px,4vw,52px);margin-bottom:8px">Abhijeet Singh Kushwaha</h2>
         <h3 style="color:var(--gold);font-size:17px;font-weight:600;margin-bottom:20px">Founder &amp; CTO, Webnocks</h3>
         <p style="font-size:16px;color:var(--text2);line-height:1.8">Abhijeet founded Webnocks with a singular vision: to give every business — from a local clinic to a global enterprise — access to world-class digital growth tools. As an engineer and strategist at heart, he believes the right blend of AI, SEO, and powerful web technology can solve the most complex business growth challenges. Under his leadership, Webnocks serves clients in 20+ countries worldwide.</p>
       </div>
@@ -947,7 +995,7 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
         <div style="width:80px;height:80px;background:rgba(37,211,102,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 20px">📱</div>
         <h2 class="serif" style="font-size:28px;margin-bottom:12px">Fastest Way to Reach Us</h2>
         <p style="color:var(--text2);max-width:400px;margin:0 auto 32px;font-size:15px">Skip the forms and emails. Chat directly with our team on WhatsApp for instant replies.</p>
-        <a href="https://wa.me/917068252052" target="_blank" class="btn-gold" style="background:linear-gradient(135deg,#128C7E,#25D366);color:#fff">Message +91 7068252052</a>
+        <a href="https://wa.me/917068252052" target="_blank" rel="noopener noreferrer" class="btn-gold" style="background:linear-gradient(135deg,#128C7E,#25D366);color:#fff">Message +91 7068252052</a>
       </div>
     </div>
   </div></section>
@@ -958,7 +1006,7 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
   <section><div class="container">
     <div class="contact-grid">
       <div>
-        <h1 class="serif" style="font-size:clamp(32px,4vw,52px);margin-bottom:16px">Get in <span class="grad-gold">Touch</span></h1>
+        <h2 class="serif" style="font-size:clamp(32px,4vw,52px);margin-bottom:16px">Get in <span class="grad-gold">Touch</span></h2>
         <p style="color:var(--text2);font-size:16px;margin-bottom:48px;line-height:1.75">Ready to elevate your business? Reach out to us. We serve clients globally from our HQ in India.</p>
         <div class="contact-info-item"><div class="ci-icon">📍</div><div><div class="ci-label">Headquarters</div><div class="ci-val">Global — Remote &amp; Worldwide Operations</div></div></div>
         <div class="contact-info-item"><div class="ci-icon">📱</div><div><div class="ci-label">Phone / WhatsApp</div><div class="ci-val">+91 7068252052</div></div></div>
@@ -998,31 +1046,31 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
         <div class="nav-logo" style="display:inline-block;margin-bottom:16px;cursor:pointer" onclick="show('home')">Webnocks</div>
         <p class="footer-brand-desc">A Global IT Conglomerate empowering businesses with world-class AI Automation, SEO, Web Development, and Data Intelligence solutions. Serving 20+ countries worldwide.</p>
         <div class="footer-social">
-          <a href="https://instagram.com/webnocks.work" target="_blank" class="fsoc" title="Instagram">📷</a>
-          <a href="https://wa.me/917068252052" target="_blank" class="fsoc" title="WhatsApp">💬</a>
-          <a href="mailto:admin@webnocks.work" class="fsoc" title="Email">✉️</a>
+          <a href="https://instagram.com/webnocks.work" target="_blank" rel="noopener noreferrer" class="fsoc" title="Instagram" aria-label="Instagram">📷</a>
+          <a href="https://wa.me/917068252052" target="_blank" rel="noopener noreferrer" class="fsoc" title="WhatsApp" aria-label="WhatsApp">💬</a>
+          <a href="mailto:admin@webnocks.work" class="fsoc" title="Email" aria-label="Email">✉️</a>
         </div>
       </div>
       <div class="footer-col">
         <h4>Company</h4>
         <ul>
-          <li><a onclick="show('about')">About Us</a></li>
-          <li><a onclick="show('services')">Services</a></li>
-          <li><a onclick="show('portfolio')">Portfolio</a></li>
-          <li><a onclick="show('vision')">Our Vision</a></li>
-          <li><a onclick="show('careers')">Careers</a></li>
-          <li><a onclick="show('pricing')">Pricing</a></li>
+          <li><a href="#about" onclick="show('about')">About Us</a></li>
+          <li><a href="#services" onclick="show('services')">Services</a></li>
+          <li><a href="#portfolio" onclick="show('portfolio')">Portfolio</a></li>
+          <li><a href="#vision" onclick="show('vision')">Our Vision</a></li>
+          <li><a href="#careers" onclick="show('careers')">Careers</a></li>
+          <li><a href="#pricing" onclick="show('pricing')">Pricing</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Services</h4>
         <ul>
-          <li><a onclick="show('services')">AI Automation</a></li>
-          <li><a onclick="show('services')">SEO &amp; Growth</a></li>
-          <li><a onclick="show('services')">Web Development</a></li>
-          <li><a onclick="show('services')">Data Intelligence</a></li>
-          <li><a onclick="show('services')">Cybersecurity</a></li>
-          <li><a onclick="show('services')">Lead Generation</a></li>
+          <li><a href="#services" onclick="show('services')">AI Automation</a></li>
+          <li><a href="#services" onclick="show('services')">SEO &amp; Growth</a></li>
+          <li><a href="#services" onclick="show('services')">Web Development</a></li>
+          <li><a href="#services" onclick="show('services')">Data Intelligence</a></li>
+          <li><a href="#services" onclick="show('services')">Cybersecurity</a></li>
+          <li><a href="#services" onclick="show('services')">Lead Generation</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -1030,23 +1078,23 @@ footer{background:var(--black2);border-top:1px solid var(--border-g);padding:80p
         <ul>
           <li><a href="tel:+917068252052">📱 +91 7068252052</a></li>
           <li><a href="mailto:admin@webnocks.work">✉️ admin@webnocks.work</a></li>
-          <li><a href="https://instagram.com/webnocks.work" target="_blank">📷 @webnocks.work</a></li>
-          <li><a onclick="show('bookcall')" style="color:var(--gold)">📅 Book a Call</a></li>
+          <li><a href="https://instagram.com/webnocks.work" target="_blank" rel="noopener noreferrer">📷 @webnocks.work</a></li>
+          <li><a href="#bookcall" onclick="show('bookcall')" style="color:var(--gold)">📅 Book a Call</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <p>© <span id="yr"></span> Webnocks. All rights reserved.</p>
-      <div class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div>
+      <div class="footer-links"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a></div>
     </div>
   </div>
 </footer>
 
 <!-- WA FLOAT -->
-<a href="https://wa.me/917068252052" target="_blank" class="wa-float" title="Chat on WhatsApp">💬</a>
+<a href="https://wa.me/917068252052" target="_blank" rel="noopener noreferrer" class="wa-float" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">💬</a>
 
 <!-- CHATBOT FAB -->
-<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Chat with AI">🤖</button>
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Chat with AI" aria-label="Chat with AI">🤖</button>
 
 <!-- CHATBOX -->
 <div class="chatbox" id="chatbox" style="display:none">
@@ -1132,7 +1180,7 @@ const ANSWERS = {
   'Do you work internationally?':'Yes! We serve clients in 20+ countries worldwide — USA, UK, UAE, Australia, Germany, Singapore, and more. Distance is no barrier!'
 };
 
-// ===== NAV =====
+// ===== NAV & SEO HASH ROUTING =====
 let currentPage = 'home';
 window.addEventListener('scroll',()=>{
   const n = document.getElementById('navbar');
@@ -1149,10 +1197,24 @@ function show(id){
   document.getElementById('mobileMenu').style.display='none';
   window.scrollTo({top:0,behavior:'smooth'});
   currentPage = id;
+  if(history.pushState) {
+    history.pushState(null, null, '#' + id);
+  }
   if(id==='about') setTimeout(animateSkills,300);
   if(id==='aiprompts') renderPrompts('All');
   if(id==='careers') renderRoles();
 }
+
+// Handle direct URL hash on load
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash.replace('#', '');
+  if(hash && document.getElementById('page-' + hash)) {
+    show(hash);
+  }
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const ticker = document.getElementById('ticker');
+  ticker.style.marginTop = '72px';
+});
 
 function toggleMenu(){
   const m = document.getElementById('mobileMenu');
@@ -1286,16 +1348,6 @@ function sendQuick(text){
   },600);
 }
 
-// ===== TICKER POSITION FIX =====
-// Move ticker below nav
-document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('yr').textContent = new Date().getFullYear();
-  // fix ticker position
-  const ticker = document.getElementById('ticker');
-  ticker.style.marginTop = '72px';
-  // adjust pages wrapper
-});
-
 // ===== RESPONSIVE GRID FIX =====
 function fixGrids(){
   const w = window.innerWidth;
@@ -1304,9 +1356,6 @@ function fixGrids(){
 }
 window.addEventListener('resize',fixGrids);
 fixGrids();
-
-// ===== YEAR =====
-document.getElementById('yr').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
