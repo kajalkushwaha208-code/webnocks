@@ -15,7 +15,7 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- 1. लॉगिन स्क्रीन (केवल एडमिन द्वारा दी गई ID के लिए) -->
+  <!-- 1. लॉगिन स्क्रीन -->
   <div id="auth-section" class="flex items-center justify-center min-h-screen p-4">
     <div class="card p-8 w-full max-w-md shadow-2xl">
       <div class="flex items-center justify-between mb-2">
@@ -24,22 +24,22 @@
       </div>
       <p class="text-sm text-zinc-400 mb-6">Authorized Team & Management Login Only</p>
       
-      <form id="login-form" class="space-y-4">
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Assigned Work Email</label>
-          <input type="email" id="login-email" required class="input-box" placeholder="id@webnocks.work">
+          <input type="email" id="login-email" required class="input-box" placeholder="admin@webnocks.work">
         </div>
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Password</label>
           <input type="password" id="login-password" required class="input-box" placeholder="••••••••">
         </div>
-        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition">Login to Workspace</button>
+        <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition">Login to Workspace</button>
       </form>
       <p id="auth-error" class="text-red-400 text-xs mt-4 p-3 bg-red-950/50 border border-red-900 rounded hidden"></p>
     </div>
   </div>
 
-  <!-- 2. मुख्य डैशबोर्ड (Main Dashboard) -->
+  <!-- 2. मुख्य डैशबोर्ड -->
   <div id="dashboard-section" class="hidden">
     <nav class="border-b border-zinc-800 bg-zinc-950 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
       <div>
@@ -58,12 +58,10 @@
     </nav>
 
     <div class="max-w-7xl mx-auto px-6 pt-6">
-      <!-- नेविगेशन टैब्स -->
       <div class="flex gap-2 border-b border-zinc-800 pb-3 overflow-x-auto">
         <button onclick="switchTab('leads', this)" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">1. Lead Data & Audit</button>
         <button onclick="switchTab('attendance', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium">2. Attendance & Holidays</button>
         <button onclick="switchTab('salary', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium">3. Manual Salary</button>
-        <!-- यह टैब केवल Admin और Management को दिखेगा -->
         <button id="mgmt-tab-btn" onclick="switchTab('management', this)" class="tab-btn hidden bg-purple-900/40 border border-purple-700 text-purple-300 px-4 py-2 rounded-lg text-sm font-medium">4. Management & Access Control</button>
       </div>
 
@@ -71,7 +69,7 @@
       <div id="tab-leads" class="tab-content py-6 space-y-6">
         <div class="card p-6">
           <h2 class="text-lg font-semibold mb-4">Submit Australia Lead Data</h2>
-          <form id="lead-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <form id="lead-form" onsubmit="submitLead(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <input type="text" id="lead-code" placeholder="Lead-ID (e.g. Aus-Dl_023)" required class="input-box">
             <input type="text" id="clinic-name" placeholder="Clinic Name" required class="input-box">
             <input type="url" id="website" placeholder="Website URL (https://...)" required class="input-box">
@@ -117,7 +115,7 @@
       <div id="tab-salary" class="tab-content hidden py-6 space-y-6">
         <div id="admin-salary-box" class="card p-6 hidden">
           <h2 class="text-lg font-semibold mb-4">Daily Manual Salary Update (Admin Only)</h2>
-          <form id="salary-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <form id="salary-form" onsubmit="submitSalary(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <select id="salary-user" required class="input-box"></select>
             <input type="number" id="salary-leads" placeholder="Approved Leads" required class="input-box" oninput="autoCalcINR()">
             <input type="number" step="0.01" id="salary-amount" placeholder="Salary Amount (₹)" required class="input-box">
@@ -143,13 +141,13 @@
         </div>
       </div>
 
-      <!-- टैब 4: मैनेजमेंट कॉलम (Management & User Approval Control) -->
+      <!-- टैब 4: मैनेजमेंट कॉलम -->
       <div id="tab-management" class="tab-content hidden py-6 space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="card p-6">
             <h2 class="text-lg font-semibold mb-2 text-purple-300">Create New Login ID</h2>
             <p class="text-xs text-zinc-400 mb-4">Public Sign-Up is disabled. Create IDs in Supabase Auth, then approve & assign roles below.</p>
-            <form id="holiday-form" class="space-y-3 pt-2 border-t border-zinc-800">
+            <form id="holiday-form" onsubmit="submitHoliday(event)" class="space-y-3 pt-2 border-t border-zinc-800">
               <label class="block text-xs text-zinc-400">Add AUS Public Holiday</label>
               <div class="flex gap-2">
                 <input type="date" id="hol-date" required class="input-box">
@@ -182,7 +180,9 @@
   <script>
     const SUPABASE_URL = 'https://jgfxyzsasmqizolaeywe.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpnZnh5enNhc21xaXpvbGFleXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTUzOTAsImV4cCI6MjExMTc5MTM5MH0.tNWz9WZK9g2AZbjlX3dfEYchIsgUo4xNiBw3XQFjgZ0';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // वेरिएबल नाम बदला गया ताकि ब्राउज़र में कोई टकराव न हो
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let userProfile = null;
@@ -208,35 +208,59 @@
       btnElement.classList.add('bg-blue-600', 'text-white');
     }
 
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
+    async function handleLogin(e) {
       e.preventDefault();
       const errBox = document.getElementById('auth-error');
+      const btn = document.getElementById('login-btn');
       errBox.classList.add('hidden');
+      btn.innerText = "Checking credentials...";
+      btn.disabled = true;
 
-      const email = document.getElementById('login-email').value;
-      const password = document.getElementById('login-password').value;
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      
-      if (error) {
-        errBox.innerText = "Invalid credentials.";
+      try {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        
+        if (error) {
+          errBox.innerText = "Login Error: " + error.message;
+          errBox.classList.remove('hidden');
+          btn.innerText = "Login to Workspace";
+          btn.disabled = false;
+          return;
+        }
+
+        const { data: profile, error: profErr } = await db.from('profiles').select('*').eq('id', data.user.id).single();
+        
+        if (profErr || !profile) {
+          await db.auth.signOut();
+          errBox.innerText = "Profile not found in database. Please check Supabase 'profiles' table.";
+          errBox.classList.remove('hidden');
+          btn.innerText = "Login to Workspace";
+          btn.disabled = false;
+          return;
+        }
+
+        if (profile.is_approved !== true) {
+          await db.auth.signOut();
+          errBox.innerText = "Access Denied: Your ID is pending Admin approval (is_approved is FALSE).";
+          errBox.classList.remove('hidden');
+          btn.innerText = "Login to Workspace";
+          btn.disabled = false;
+          return;
+        }
+
+        initApp(data.user, profile);
+      } catch (err) {
+        errBox.innerText = "System Error: " + err.message;
         errBox.classList.remove('hidden');
-        return;
+        btn.innerText = "Login to Workspace";
+        btn.disabled = false;
       }
-
-      const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
-      
-      if (!profile || profile.is_approved !== true) {
-        await supabase.auth.signOut();
-        errBox.innerText = "Access Denied: Your ID is pending Admin approval or has been blocked.";
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      initApp(data.user, profile);
-    });
+    }
 
     async function logout() {
-      await supabase.auth.signOut();
+      await db.auth.signOut();
       location.reload();
     }
 
@@ -261,7 +285,7 @@
       loadManagementData();
     }
 
-    document.getElementById('lead-form').addEventListener('submit', async (e) => {
+    async function submitLead(e) {
       e.preventDefault();
       const payload = {
         lead_code: document.getElementById('lead-code').value.trim(),
@@ -272,13 +296,13 @@
         general_email: document.getElementById('general-email').value.trim(),
         submitted_by: currentUser.id
       };
-      const { error } = await supabase.from('leads').insert([payload]);
+      const { error } = await db.from('leads').insert([payload]);
       if (error) alert('Error (Duplicate Website/Lead-ID): ' + error.message);
       else { document.getElementById('lead-form').reset(); loadLeads(); }
-    });
+    }
 
     async function loadLeads() {
-      const { data } = await supabase.from('leads').select('*').order('created_at', { ascending: false });
+      const { data } = await db.from('leads').select('*').order('created_at', { ascending: false });
       const canAudit = userProfile.role === 'admin' || userProfile.role === 'management';
       document.getElementById('leads-table-body').innerHTML = (data || []).map(l => `
         <tr>
@@ -298,20 +322,20 @@
     }
 
     async function auditLead(id, status) {
-      await supabase.from('leads').update({ audit_status: status }).eq('id', id);
+      await db.from('leads').update({ audit_status: status }).eq('id', id);
       loadLeads();
     }
 
     async function handleAttendance() {
       const today = new Date().toISOString().split('T')[0];
-      const { data: existing } = await supabase.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
+      const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
 
       if (!existing) {
-        await supabase.from('attendance').insert([{ user_id: currentUser.id, work_date: today, check_in: new Date().toISOString() }]);
+        await db.from('attendance').insert([{ user_id: currentUser.id, work_date: today, check_in: new Date().toISOString() }]);
         alert('Checked-In! 8-hour shift started.');
       } else if (!existing.check_out) {
         const diffHrs = ((new Date() - new Date(existing.check_in)) / 36e5).toFixed(2);
-        await supabase.from('attendance').update({ check_out: new Date().toISOString(), total_hours: diffHrs }).eq('id', existing.id);
+        await db.from('attendance').update({ check_out: new Date().toISOString(), total_hours: diffHrs }).eq('id', existing.id);
         alert(`Checked-Out! Logged: ${diffHrs} hrs`);
       } else {
         alert('Shift already completed today.');
@@ -320,7 +344,7 @@
     }
 
     async function loadAttendance() {
-      const { data } = await supabase.from('attendance').select('*, profiles(full_name)').order('work_date', { ascending: false }).limit(20);
+      const { data } = await db.from('attendance').select('*, profiles(full_name)').order('work_date', { ascending: false }).limit(20);
       document.getElementById('attendance-list').innerHTML = (data || []).map(a => `
         <div class="flex justify-between items-center bg-zinc-900 p-3 rounded-lg">
           <div>
@@ -335,18 +359,18 @@
       `).join('');
     }
 
-    document.getElementById('holiday-form')?.addEventListener('submit', async (e) => {
+    async function submitHoliday(e) {
       e.preventDefault();
-      await supabase.from('holidays').insert([{
+      await db.from('holidays').insert([{
         holiday_date: document.getElementById('hol-date').value,
         title: document.getElementById('hol-title').value
       }]);
       document.getElementById('holiday-form').reset();
       loadHolidays();
-    });
+    }
 
     async function loadHolidays() {
-      const { data } = await supabase.from('holidays').select('*').order('holiday_date', { ascending: true });
+      const { data } = await db.from('holidays').select('*').order('holiday_date', { ascending: true });
       document.getElementById('holiday-list').innerHTML = (data || []).map(h => `
         <div class="flex justify-between bg-zinc-900 p-2.5 rounded">
           <span>${h.title}</span>
@@ -355,9 +379,9 @@
       `).join('') || '<p class="text-zinc-500 text-xs">No custom holidays added yet.</p>';
     }
 
-    document.getElementById('salary-form').addEventListener('submit', async (e) => {
+    async function submitSalary(e) {
       e.preventDefault();
-      await supabase.from('salary_logs').insert([{
+      await db.from('salary_logs').insert([{
         user_id: document.getElementById('salary-user').value,
         approved_leads_count: document.getElementById('salary-leads').value,
         amount_inr: document.getElementById('salary-amount').value,
@@ -366,10 +390,10 @@
       }]);
       document.getElementById('salary-form').reset();
       loadSalaries();
-    });
+    }
 
     async function loadSalaries() {
-      const { data } = await supabase.from('salary_logs').select('*, profiles:user_id(full_name)').order('entry_date', { ascending: false });
+      const { data } = await db.from('salary_logs').select('*, profiles:user_id(full_name)').order('entry_date', { ascending: false });
       document.getElementById('salary-table-body').innerHTML = (data || []).map(s => `
         <tr>
           <td class="py-3">${s.entry_date}</td>
@@ -382,7 +406,7 @@
     }
 
     async function loadManagementData() {
-      const { data } = await supabase.from('profiles').select('*').order('joining_date', { ascending: false });
+      const { data } = await db.from('profiles').select('*').order('joining_date', { ascending: false });
       
       document.getElementById('salary-user').innerHTML = (data || []).map(u => `<option value="${u.id}">${u.full_name} (${u.role})</option>`).join('');
 
@@ -415,12 +439,12 @@
     }
 
     async function toggleApproval(userId, newStatus) {
-      await supabase.from('profiles').update({ is_approved: newStatus }).eq('id', userId);
+      await db.from('profiles').update({ is_approved: newStatus }).eq('id', userId);
       loadManagementData();
     }
 
     async function updateUserRole(userId, newRole) {
-      await supabase.from('profiles').update({ role: newRole }).eq('id', userId);
+      await db.from('profiles').update({ role: newRole }).eq('id', userId);
       loadManagementData();
     }
   </script>
