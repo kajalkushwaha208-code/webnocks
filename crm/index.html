@@ -3,31 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Webnocks CRM | Restricted Access Portal</title>
+  <title>Webnocks CRM | Workspace Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { background-color: #09090b; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
     .card { background-color: #18181b; border: 1px solid #27272a; border-radius: 0.75rem; }
-    .input-box { background-color: #09090b; border: 1px solid #3f3f46; color: #fff; border-radius: 0.5rem; padding: 0.5rem 0.75rem; width: 100%; }
+    .input-box { background-color: #09090b; border: 1px solid #3f3f46; color: #fff; border-radius: 0.5rem; padding: 0.5rem 0.75rem; width: 100%; font-size: 0.875rem; }
     .input-box:focus { outline: none; border-color: #3b82f6; }
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- 1. लॉगिन स्क्रीन -->
+  <!-- 1. लॉगिन और ओटीपी-आधारित साइन-अप स्क्रीन -->
   <div id="auth-section" class="flex items-center justify-center min-h-screen p-4">
     <div class="card p-8 w-full max-w-md shadow-2xl">
       <div class="flex items-center justify-between mb-2">
         <h1 class="text-2xl font-bold text-white">Webnocks CRM</h1>
-        <span class="text-xs bg-red-950 text-red-400 border border-red-800 px-2 py-0.5 rounded">Invite Only</span>
+        <span class="text-xs bg-blue-950 text-blue-400 border border-blue-800 px-2 py-0.5 rounded">OTP Verified</span>
       </div>
-      <p class="text-sm text-zinc-400 mb-6">Authorized Team & Management Login Only</p>
+      <p class="text-sm text-zinc-400 mb-6">Authorized Team Portal</p>
+
+      <!-- लॉगिन / साइन-अप स्विच बटन -->
+      <div class="grid grid-cols-2 gap-2 bg-zinc-900 p-1 rounded-lg mb-6">
+        <button type="button" id="show-login-btn" onclick="toggleAuthMode('login')" class="bg-blue-600 text-white text-xs font-semibold py-2 rounded-md transition">Login</button>
+        <button type="button" id="show-signup-btn" onclick="toggleAuthMode('signup')" class="text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-md transition">New Team Sign-Up</button>
+      </div>
       
+      <!-- लॉगिन फॉर्म -->
       <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Assigned Work Email</label>
-          <input type="email" id="login-email" required class="input-box" placeholder="admin@webnocks.work">
+          <label class="block text-xs text-zinc-400 mb-1">Work Email</label>
+          <input type="email" id="login-email" required class="input-box" placeholder="name@webnocks.work">
         </div>
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Password</label>
@@ -35,40 +42,72 @@
         </div>
         <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition">Login to Workspace</button>
       </form>
+
+      <!-- साइन-अप फॉर्म (केवल एडमिन ओटीपी/कोड के साथ) -->
+      <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Full Name</label>
+          <input type="text" id="signup-name" required class="input-box" placeholder="e.g. Rahul Sharma">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Email Address</label>
+          <input type="email" id="signup-email" required class="input-box" placeholder="rahul@gmail.com">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Create Password (Min 6 chars)</label>
+          <input type="password" id="signup-password" minlength="6" required class="input-box" placeholder="••••••••">
+        </div>
+        <div>
+          <label class="block text-xs text-amber-400 font-semibold mb-1">Admin Invite OTP / Secret Code *</label>
+          <input type="text" id="signup-otp" required class="input-box border-amber-600/60" placeholder="Ask Admin for Invite OTP">
+        </div>
+        <button type="submit" id="signup-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg transition">Verify OTP & Create Account</button>
+      </form>
+
       <p id="auth-error" class="text-red-400 text-xs mt-4 p-3 bg-red-950/50 border border-red-900 rounded hidden"></p>
+      <p id="auth-success" class="text-emerald-400 text-xs mt-4 p-3 bg-emerald-950/50 border border-emerald-900 rounded hidden"></p>
     </div>
   </div>
 
   <!-- 2. मुख्य डैशबोर्ड -->
   <div id="dashboard-section" class="hidden">
-    <nav class="border-b border-zinc-800 bg-zinc-950 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+    <nav class="border-b border-zinc-800 bg-zinc-950 px-6 py-4 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-40">
       <div>
         <span class="text-xl font-bold text-white">Webnocks <span class="text-blue-500">CRM</span></span>
         <span id="user-badge" class="ml-3 text-xs bg-zinc-800 text-zinc-300 px-2.5 py-1 rounded-full">Role</span>
       </div>
       
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-right">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Active Shift Watch (8h Goal)</div>
+          <div id="shift-watch" class="text-sm font-mono font-bold text-amber-400">Not Checked-In</div>
+        </div>
+
         <div class="text-right">
-          <div class="text-xs text-zinc-400">Sydney Time (AUS)</div>
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Sydney Time (AUS)</div>
           <div id="aus-clock" class="text-sm font-mono font-semibold text-emerald-400">--:--:--</div>
         </div>
-        <button id="checkin-btn" onclick="handleAttendance()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Check-In (8h)</button>
+
+        <button id="checkin-btn" onclick="handleAttendance()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">Check-In</button>
         <button onclick="logout()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm px-3 py-2 rounded-lg">Logout</button>
       </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto px-6 pt-6">
+    <div class="max-w-7xl mx-auto px-6 pt-6 pb-12">
       <div class="flex gap-2 border-b border-zinc-800 pb-3 overflow-x-auto">
-        <button onclick="switchTab('leads', this)" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">1. Lead Data & Audit</button>
-        <button onclick="switchTab('attendance', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium">2. Attendance & Holidays</button>
-        <button onclick="switchTab('salary', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium">3. Manual Salary</button>
-        <button id="mgmt-tab-btn" onclick="switchTab('management', this)" class="tab-btn hidden bg-purple-900/40 border border-purple-700 text-purple-300 px-4 py-2 rounded-lg text-sm font-medium">4. Management & Access Control</button>
+        <button onclick="switchTab('leads', this)" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">1. Lead Data & Audit</button>
+        <button onclick="switchTab('attendance', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">2. Attendance & AUS Calendar</button>
+        <button onclick="switchTab('salary', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">3. Salary & Bank/UPI</button>
+        <button id="mgmt-tab-btn" onclick="switchTab('management', this)" class="tab-btn hidden bg-purple-900/40 border border-purple-700 text-purple-300 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">4. Management & Invite OTP</button>
       </div>
 
       <!-- टैब 1: लीड डेटा -->
       <div id="tab-leads" class="tab-content py-6 space-y-6">
         <div class="card p-6">
-          <h2 class="text-lg font-semibold mb-4">Submit Australia Lead Data</h2>
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-semibold">Submit Australia Lead Data</h2>
+            <span id="lead-stats" class="text-xs bg-zinc-800 px-3 py-1 rounded-full text-zinc-300">Loading stats...</span>
+          </div>
           <form id="lead-form" onsubmit="submitLead(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <input type="text" id="lead-code" placeholder="Lead-ID (e.g. Aus-Dl_023)" required class="input-box">
             <input type="text" id="clinic-name" placeholder="Clinic Name" required class="input-box">
@@ -81,7 +120,10 @@
         </div>
 
         <div class="card p-6 overflow-x-auto">
-          <h2 class="text-lg font-semibold mb-4">Leads & Daily Audit</h2>
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <h2 class="text-lg font-semibold">Leads & Daily Audit</h2>
+            <button onclick="exportApprovedLeadsCSV()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-400 text-xs px-3 py-1.5 rounded-lg">⬇ Download Approved Leads (CSV/Excel)</button>
+          </div>
           <table class="w-full text-left text-sm">
             <thead class="text-zinc-400 border-b border-zinc-800">
               <tr>
@@ -89,6 +131,7 @@
                 <th class="pb-3">Clinic Name</th>
                 <th class="pb-3">Website</th>
                 <th class="pb-3">Owner & Email</th>
+                <th class="pb-3">Submitted By</th>
                 <th class="pb-3">Status</th>
                 <th class="pb-3">Audit (Admin/Mgmt)</th>
               </tr>
@@ -98,21 +141,66 @@
         </div>
       </div>
 
-      <!-- टैब 2: उपस्थिति और छुट्टियां -->
-      <div id="tab-attendance" class="tab-content hidden py-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="card p-6">
-          <h2 class="text-lg font-semibold mb-4">Daily Login Logs (8-Hour Shift)</h2>
-          <div id="attendance-list" class="space-y-3 text-sm"></div>
-        </div>
-        <div class="card p-6">
-          <h2 class="text-lg font-semibold mb-2">AUS Calendar & Holidays</h2>
-          <p class="text-xs text-zinc-400 mb-4">Weekly Off: <strong>Saturday & Sunday</strong></p>
-          <div id="holiday-list" class="space-y-2 text-sm"></div>
+      <!-- टैब 2: अटेंडेंस और कैलेंडर -->
+      <div id="tab-attendance" class="tab-content hidden py-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="card p-6 lg:col-span-1">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-lg font-semibold">AUS Calendar</h2>
+              <div class="flex gap-1">
+                <button onclick="changeCalMonth(-1)" class="bg-zinc-800 px-2 py-1 rounded text-xs">◀</button>
+                <span id="cal-month-label" class="text-xs font-semibold px-2 py-1">Month</span>
+                <button onclick="changeCalMonth(1)" class="bg-zinc-800 px-2 py-1 rounded text-xs">▶</button>
+              </div>
+            </div>
+            <p class="text-xs text-zinc-400 mb-3">
+              <span class="inline-block w-2.5 h-2.5 bg-red-900 border border-red-600 rounded-sm mr-1"></span>Sat-Sun Off
+              <span class="inline-block w-2.5 h-2.5 bg-amber-800 border border-amber-500 rounded-sm ml-3 mr-1"></span>AUS Holiday
+            </p>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-zinc-400 font-semibold mb-1">
+              <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="text-red-400">Sat</div><div class="text-red-400">Sun</div>
+            </div>
+            <div id="aus-calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+            
+            <div class="mt-4 pt-4 border-t border-zinc-800">
+              <h3 class="text-xs font-semibold text-zinc-300 mb-2">Upcoming Public Holidays</h3>
+              <div id="holiday-list" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+
+          <div class="card p-6 lg:col-span-2 overflow-x-auto">
+            <div class="mb-4">
+              <h2 class="text-lg font-semibold">Attendance & Timing Logs (8-Hour Shift)</h2>
+              <p class="text-xs text-zinc-400">Admin & Management can edit Check-In / Check-Out timings anytime.</p>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead class="text-zinc-400 border-b border-zinc-800">
+                <tr>
+                  <th class="pb-3">Date</th>
+                  <th class="pb-3">Member</th>
+                  <th class="pb-3">Check-In</th>
+                  <th class="pb-3">Check-Out</th>
+                  <th class="pb-3">Total Hrs</th>
+                  <th class="pb-3">Action</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body" class="divide-y divide-zinc-800"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- टैब 3: मैन्युअल सैलरी -->
+      <!-- टैब 3: सैलरी और बैंक/यूपीआई -->
       <div id="tab-salary" class="tab-content hidden py-6 space-y-6">
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold mb-2">My Payment Details (UPI / Bank Account)</h2>
+          <p class="text-xs text-zinc-400 mb-4">Keep your UPI ID or Bank Account updated to receive daily payouts (₹0.50 per approved lead).</p>
+          <form onsubmit="updateMyPaymentDetails(event)" class="flex flex-wrap gap-3">
+            <input type="text" id="my-bank-upi" placeholder="Enter UPI ID (e.g. name@okaxis) or Bank A/C & IFSC" class="input-box max-w-md" required>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-5 py-2 rounded-lg">Save Payment Info</button>
+          </form>
+        </div>
+
         <div id="admin-salary-box" class="card p-6 hidden">
           <h2 class="text-lg font-semibold mb-4">Daily Manual Salary Update (Admin Only)</h2>
           <form id="salary-form" onsubmit="submitSalary(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -141,38 +229,70 @@
         </div>
       </div>
 
-      <!-- टैब 4: मैनेजमेंट कॉलम -->
+      <!-- टैब 4: मैनेजमेंट और इनवाइट ओटीपी कंट्रोल -->
       <div id="tab-management" class="tab-content hidden py-6 space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="card p-6">
-            <h2 class="text-lg font-semibold mb-2 text-purple-300">Create New Login ID</h2>
-            <p class="text-xs text-zinc-400 mb-4">Public Sign-Up is disabled. Create IDs in Supabase Auth, then approve & assign roles below.</p>
-            <form id="holiday-form" onsubmit="submitHoliday(event)" class="space-y-3 pt-2 border-t border-zinc-800">
-              <label class="block text-xs text-zinc-400">Add AUS Public Holiday</label>
-              <div class="flex gap-2">
-                <input type="date" id="hol-date" required class="input-box">
-                <input type="text" id="hol-title" placeholder="Holiday Name" required class="input-box">
-                <button type="submit" class="bg-purple-600 hover:bg-purple-500 px-4 rounded-lg text-sm font-medium">Add</button>
-              </div>
+          <!-- इनवाइट ओटीपी / कोड मैनेजर -->
+          <div class="card p-6 border-purple-800/60">
+            <h2 class="text-lg font-semibold mb-1 text-purple-300">Secret Sign-Up Invite OTP / Code</h2>
+            <p class="text-xs text-zinc-400 mb-4">Share this code only with new team members so they can self-register at <strong>webnocks.work/crm/</strong>. Change it anytime to block old codes.</p>
+            <form onsubmit="updateInviteOTP(event)" class="flex gap-2">
+              <input type="text" id="admin-invite-otp" required class="input-box font-mono font-bold text-amber-400" placeholder="e.g. WN2026">
+              <button type="button" onclick="generateRandomOTP()" class="bg-zinc-800 hover:bg-zinc-700 px-3 rounded-lg text-xs whitespace-nowrap">Random OTP</button>
+              <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white px-4 rounded-lg text-xs font-semibold whitespace-nowrap">Save Code</button>
             </form>
           </div>
 
-          <div class="card p-6 md:col-span-2 overflow-x-auto">
-            <h2 class="text-lg font-semibold mb-4">Team Access Control, Roles & Bank Details</h2>
-            <table class="w-full text-left text-sm">
-              <thead class="text-zinc-400 border-b border-zinc-800">
-                <tr>
-                  <th class="pb-3">Name & Email</th>
-                  <th class="pb-3">Role (Admin / Mgmt / Freelancer)</th>
-                  <th class="pb-3">Login Status</th>
-                  <th class="pb-3">UPI / Bank</th>
-                  <th class="pb-3">Control Action</th>
-                </tr>
-              </thead>
-              <tbody id="mgmt-table-body" class="divide-y divide-zinc-800"></tbody>
-            </table>
+          <!-- छुट्टियां जोड़ने का बॉक्स -->
+          <div class="card p-6">
+            <h2 class="text-lg font-semibold mb-1 text-amber-300">Add AUS Public Holiday</h2>
+            <p class="text-xs text-zinc-400 mb-4">Added holidays will automatically highlight on the AUS Calendar.</p>
+            <form id="holiday-form" onsubmit="submitHoliday(event)" class="flex gap-2">
+              <input type="date" id="hol-date" required class="input-box">
+              <input type="text" id="hol-title" placeholder="Holiday Name" required class="input-box">
+              <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white px-4 rounded-lg text-sm font-medium">Add</button>
+            </form>
           </div>
         </div>
+
+        <div class="card p-6 overflow-x-auto">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-semibold">Team Access Control, Roles & Bank Details</h2>
+            <button onclick="loadManagementData()" class="bg-zinc-800 hover:bg-zinc-700 text-xs px-3 py-1.5 rounded-lg">↻ Refresh List</button>
+          </div>
+          <table class="w-full text-left text-sm">
+            <thead class="text-zinc-400 border-b border-zinc-800">
+              <tr>
+                <th class="pb-3">Name & Email</th>
+                <th class="pb-3">Role (Admin / Mgmt / Freelancer)</th>
+                <th class="pb-3">Login Status</th>
+                <th class="pb-3">UPI / Bank</th>
+                <th class="pb-3">Control Action</th>
+              </tr>
+            </thead>
+            <tbody id="mgmt-table-body" class="divide-y divide-zinc-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- टाइमिंग एडिटर पॉप-अप -->
+  <div id="time-edit-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-md space-y-4">
+      <h3 class="text-lg font-semibold">Edit Attendance Timing</h3>
+      <input type="hidden" id="edit-att-id">
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Check-In Time (Local)</label>
+        <input type="datetime-local" id="edit-checkin" class="input-box">
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Check-Out Time (Local)</label>
+        <input type="datetime-local" id="edit-checkout" class="input-box">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeTimeModal()" class="bg-zinc-800 px-4 py-2 rounded-lg text-sm">Cancel</button>
+        <button onclick="saveEditedTiming()" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg text-sm font-medium">Save Timing</button>
       </div>
     </div>
   </div>
@@ -180,16 +300,110 @@
   <script>
     const SUPABASE_URL = 'https://jgfxyzsasmqizolaeywe.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpnZnh5enNhc21xaXpvbGFleXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTUzOTAsImV4cCI6MjExMTc5MTM5MH0.tNWz9WZK9g2AZbjlX3dfEYchIsgUo4xNiBw3XQFjgZ0';
-    
-    // वेरिएबल नाम बदला गया ताकि ब्राउज़र में कोई टकराव न हो
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let userProfile = null;
+    let activeCheckInTime = null;
+    let allLeadsCache = [];
+    let holidaysCache = [];
+    let calCurrentDate = new Date();
+
+    function toggleAuthMode(mode) {
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-success').classList.add('hidden');
+      if (mode === 'login') {
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('signup-form').classList.add('hidden');
+        document.getElementById('show-login-btn').className = "bg-blue-600 text-white text-xs font-semibold py-2 rounded-md transition";
+        document.getElementById('show-signup-btn').className = "text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-md transition";
+      } else {
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('signup-form').classList.remove('hidden');
+        document.getElementById('show-signup-btn').className = "bg-emerald-600 text-white text-xs font-semibold py-2 rounded-md transition";
+        document.getElementById('show-login-btn').className = "text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-md transition";
+      }
+    }
+
+    // एडमिन इनवाइट ओटीपी जांचकर नया अकाउंट बनाना
+    async function handleSignup(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error');
+      const succBox = document.getElementById('auth-success');
+      const btn = document.getElementById('signup-btn');
+      errBox.classList.add('hidden');
+      succBox.classList.add('hidden');
+      btn.innerText = "Verifying Admin OTP...";
+      btn.disabled = true;
+
+      try {
+        const enteredOTP = document.getElementById('signup-otp').value.trim();
+        const { data: setting } = await db.from('app_settings').select('value').eq('key', 'invite_code').single();
+
+        if (!setting || setting.value !== enteredOTP) {
+          errBox.innerText = "Invalid Admin Invite OTP! Please ask Admin for the valid code.";
+          errBox.classList.remove('hidden');
+          btn.innerText = "Verify OTP & Create Account";
+          btn.disabled = false;
+          return;
+        }
+
+        const fullName = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value;
+
+        const { data, error } = await db.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName } }
+        });
+
+        if (error) {
+          errBox.innerText = "Sign-Up Error: " + error.message;
+          errBox.classList.remove('hidden');
+          btn.innerText = "Verify OTP & Create Account";
+          btn.disabled = false;
+          return;
+        }
+
+        // प्रोफाइल सुनिश्चित करना
+        if (data.user) {
+          await db.from('profiles').upsert([{
+            id: data.user.id,
+            full_name: fullName,
+            email: email,
+            role: 'freelancer',
+            is_approved: true
+          }]);
+        }
+
+        succBox.innerText = "Account created successfully! Please switch to Login tab and sign in.";
+        succBox.classList.remove('hidden');
+        document.getElementById('signup-form').reset();
+        btn.innerText = "Verify OTP & Create Account";
+        btn.disabled = false;
+      } catch (err) {
+        errBox.innerText = "System Error: " + err.message;
+        errBox.classList.remove('hidden');
+        btn.innerText = "Verify OTP & Create Account";
+        btn.disabled = false;
+      }
+    }
 
     setInterval(() => {
       const ausTime = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Sydney', hour12: true });
       document.getElementById('aus-clock').innerText = ausTime;
+
+      if (activeCheckInTime) {
+        const diffMs = new Date() - new Date(activeCheckInTime);
+        const hrs = Math.floor(diffMs / 3600000);
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+        const secs = Math.floor((diffMs % 60000) / 1000);
+        const formatted = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        const watchEl = document.getElementById('shift-watch');
+        watchEl.innerText = `${formatted} / 08:00:00`;
+        watchEl.className = hrs >= 8 ? "text-sm font-mono font-bold text-emerald-400" : "text-sm font-mono font-bold text-amber-400";
+      }
     }, 1000);
 
     function autoCalcINR() {
@@ -219,7 +433,6 @@
       try {
         const email = document.getElementById('login-email').value.trim();
         const password = document.getElementById('login-password').value;
-        
         const { data, error } = await db.auth.signInWithPassword({ email, password });
         
         if (error) {
@@ -230,20 +443,11 @@
           return;
         }
 
-        const { data: profile, error: profErr } = await db.from('profiles').select('*').eq('id', data.user.id).single();
+        const { data: profile } = await db.from('profiles').select('*').eq('id', data.user.id).single();
         
-        if (profErr || !profile) {
+        if (!profile || profile.is_approved !== true) {
           await db.auth.signOut();
-          errBox.innerText = "Profile not found in database. Please check Supabase 'profiles' table.";
-          errBox.classList.remove('hidden');
-          btn.innerText = "Login to Workspace";
-          btn.disabled = false;
-          return;
-        }
-
-        if (profile.is_approved !== true) {
-          await db.auth.signOut();
-          errBox.innerText = "Access Denied: Your ID is pending Admin approval (is_approved is FALSE).";
+          errBox.innerText = "Access Denied: Your ID has been blocked by Admin.";
           errBox.classList.remove('hidden');
           btn.innerText = "Login to Workspace";
           btn.disabled = false;
@@ -270,19 +474,197 @@
       document.getElementById('auth-section').classList.add('hidden');
       document.getElementById('dashboard-section').classList.remove('hidden');
       document.getElementById('user-badge').innerText = `${profile.full_name} (${profile.role.toUpperCase()})`;
+      document.getElementById('my-bank-upi').value = profile.bank_or_upi || '';
 
       if (profile.role === 'admin' || profile.role === 'management') {
         document.getElementById('mgmt-tab-btn').classList.remove('hidden');
+        loadInviteOTP();
       }
       if (profile.role === 'admin') {
         document.getElementById('admin-salary-box').classList.remove('hidden');
       }
 
+      await checkTodayShiftStatus();
       loadLeads();
       loadAttendance();
-      loadHolidays();
+      await loadHolidays();
       loadSalaries();
       loadManagementData();
+    }
+
+    async function loadInviteOTP() {
+      const { data } = await db.from('app_settings').select('value').eq('key', 'invite_code').single();
+      if (data) document.getElementById('admin-invite-otp').value = data.value;
+    }
+
+    function generateRandomOTP() {
+      const randomCode = 'WN-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('admin-invite-otp').value = randomCode;
+    }
+
+    async function updateInviteOTP(e) {
+      e.preventDefault();
+      const newCode = document.getElementById('admin-invite-otp').value.trim();
+      await db.from('app_settings').upsert([{ key: 'invite_code', value: newCode }]);
+      alert(`New Invite OTP "${newCode}" saved! Share this with new members.`);
+    }
+
+    async function checkTodayShiftStatus() {
+      const today = new Date().toISOString().split('T')[0];
+      const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
+      const btn = document.getElementById('checkin-btn');
+      const watchEl = document.getElementById('shift-watch');
+
+      if (!existing) {
+        activeCheckInTime = null;
+        btn.innerText = "Check-In (Start 8h)";
+        btn.className = "bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg";
+        watchEl.innerText = "Not Checked-In";
+      } else if (!existing.check_out) {
+        activeCheckInTime = existing.check_in;
+        btn.innerText = "Check-Out (End Shift)";
+        btn.className = "bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-lg";
+      } else {
+        activeCheckInTime = null;
+        btn.innerText = "Shift Completed";
+        btn.className = "bg-zinc-700 text-zinc-300 text-sm font-medium px-4 py-2 rounded-lg";
+        watchEl.innerText = `Done (${existing.total_hours} hrs)`;
+        watchEl.className = "text-sm font-mono font-bold text-emerald-400";
+      }
+    }
+
+    async function handleAttendance() {
+      const today = new Date().toISOString().split('T')[0];
+      const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
+
+      if (!existing) {
+        await db.from('attendance').insert([{ user_id: currentUser.id, work_date: today, check_in: new Date().toISOString() }]);
+      } else if (!existing.check_out) {
+        const diffHrs = ((new Date() - new Date(existing.check_in)) / 36e5).toFixed(2);
+        await db.from('attendance').update({ check_out: new Date().toISOString(), total_hours: diffHrs }).eq('id', existing.id);
+      } else {
+        alert('Today’s shift is already completed. Contact Admin/Management if timing edit is needed.');
+        return;
+      }
+      await checkTodayShiftStatus();
+      loadAttendance();
+    }
+
+    async function loadAttendance() {
+      const { data } = await db.from('attendance').select('*, profiles(full_name)').order('work_date', { ascending: false }).limit(30);
+      const canEdit = userProfile.role === 'admin' || userProfile.role === 'management';
+
+      document.getElementById('attendance-table-body').innerHTML = (data || []).map(a => {
+        const inStr = a.check_in ? new Date(a.check_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '-';
+        const outStr = a.check_out ? new Date(a.check_out).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Active';
+        return `
+          <tr>
+            <td class="py-3 font-mono text-xs">${a.work_date}</td>
+            <td class="py-3 font-medium">${a.profiles?.full_name || 'Member'}</td>
+            <td class="py-3 text-xs text-zinc-300">${inStr}</td>
+            <td class="py-3 text-xs text-zinc-300">${outStr}</td>
+            <td class="py-3 font-semibold text-emerald-400">${a.total_hours || 'Running'} hrs</td>
+            <td class="py-3">
+              ${canEdit ? `<button onclick="openTimeModal(${a.id}, '${a.check_in || ''}', '${a.check_out || ''}')" class="text-xs bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-2.5 py-1 rounded">Edit Time</button>` : '-'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTimeModal(id, checkInIso, checkOutIso) {
+      document.getElementById('edit-att-id').value = id;
+      const toLocalInput = (iso) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 16);
+      };
+      document.getElementById('edit-checkin').value = toLocalInput(checkInIso);
+      document.getElementById('edit-checkout').value = toLocalInput(checkOutIso);
+      document.getElementById('time-edit-modal').classList.remove('hidden');
+      document.getElementById('time-edit-modal').classList.add('flex');
+    }
+
+    function closeTimeModal() {
+      document.getElementById('time-edit-modal').classList.add('hidden');
+      document.getElementById('time-edit-modal').classList.remove('flex');
+    }
+
+    async function saveEditedTiming() {
+      const id = document.getElementById('edit-att-id').value;
+      const inVal = document.getElementById('edit-checkin').value;
+      const outVal = document.getElementById('edit-checkout').value;
+      if (!inVal) return alert("Check-In time is required.");
+
+      const inDate = new Date(inVal);
+      const outDate = outVal ? new Date(outVal) : null;
+      const totalHrs = outDate ? ((outDate - inDate) / 36e5).toFixed(2) : null;
+
+      await db.from('attendance').update({
+        check_in: inDate.toISOString(),
+        check_out: outDate ? outDate.toISOString() : null,
+        total_hours: totalHrs
+      }).eq('id', id);
+
+      closeTimeModal();
+      await checkTodayShiftStatus();
+      loadAttendance();
+    }
+
+    function changeCalMonth(offset) {
+      calCurrentDate.setMonth(calCurrentDate.getMonth() + offset);
+      renderAUSCalendar();
+    }
+
+    function renderAUSCalendar() {
+      const year = calCurrentDate.getFullYear();
+      const month = calCurrentDate.getMonth();
+      document.getElementById('cal-month-label').innerText = calCurrentDate.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const holidayDates = holidaysCache.map(h => h.holiday_date);
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayOfWeek = new Date(year, month, d).getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const isHoliday = holidayDates.includes(dateStr);
+
+        let cls = "py-1.5 rounded bg-zinc-900 text-zinc-200";
+        if (isHoliday) cls = "py-1.5 rounded bg-amber-900/70 border border-amber-500 text-amber-200 font-bold";
+        else if (isWeekend) cls = "py-1.5 rounded bg-red-950/60 border border-red-900/60 text-red-300";
+
+        html += `<div class="${cls}" title="${isHoliday ? 'AUS Public Holiday' : isWeekend ? 'Weekly Off' : 'Working Day'}">${d}</div>`;
+      }
+      document.getElementById('aus-calendar-grid').innerHTML = html;
+    }
+
+    async function submitHoliday(e) {
+      e.preventDefault();
+      await db.from('holidays').insert([{
+        holiday_date: document.getElementById('hol-date').value,
+        title: document.getElementById('hol-title').value
+      }]);
+      document.getElementById('holiday-form').reset();
+      await loadHolidays();
+    }
+
+    async function loadHolidays() {
+      const { data } = await db.from('holidays').select('*').order('holiday_date', { ascending: true });
+      holidaysCache = data || [];
+      renderAUSCalendar();
+      document.getElementById('holiday-list').innerHTML = holidaysCache.map(h => `
+        <div class="flex justify-between bg-zinc-900 px-2.5 py-1.5 rounded">
+          <span class="text-amber-300">${h.title}</span>
+          <span class="text-zinc-400 font-mono">${h.holiday_date}</span>
+        </div>
+      `).join('') || '<p class="text-zinc-500">No custom holidays added yet.</p>';
     }
 
     async function submitLead(e) {
@@ -297,24 +679,29 @@
         submitted_by: currentUser.id
       };
       const { error } = await db.from('leads').insert([payload]);
-      if (error) alert('Error (Duplicate Website/Lead-ID): ' + error.message);
+      if (error) alert('Duplicate Entry Blocked: ' + error.message);
       else { document.getElementById('lead-form').reset(); loadLeads(); }
     }
 
     async function loadLeads() {
-      const { data } = await db.from('leads').select('*').order('created_at', { ascending: false });
+      const { data } = await db.from('leads').select('*, profiles:submitted_by(full_name)').order('created_at', { ascending: false });
+      allLeadsCache = data || [];
+      const approvedCount = allLeadsCache.filter(l => l.audit_status === 'approved').length;
+      document.getElementById('lead-stats').innerText = `Total: ${allLeadsCache.length} | Approved: ${approvedCount}`;
+
       const canAudit = userProfile.role === 'admin' || userProfile.role === 'management';
-      document.getElementById('leads-table-body').innerHTML = (data || []).map(l => `
+      document.getElementById('leads-table-body').innerHTML = allLeadsCache.map(l => `
         <tr>
           <td class="py-3 font-mono text-xs">${l.lead_code}</td>
           <td class="py-3">${l.clinic_name}</td>
           <td class="py-3 text-blue-400"><a href="${l.website}" target="_blank">${l.website}</a></td>
           <td class="py-3 text-xs">${l.owner_name || '-'}<br><span class="text-zinc-400">${l.owner_email || l.general_email || ''}</span></td>
+          <td class="py-3 text-xs text-zinc-400">${l.profiles?.full_name || '-'}</td>
           <td class="py-3"><span class="px-2 py-0.5 rounded text-xs ${l.audit_status === 'approved' ? 'bg-emerald-900 text-emerald-300' : l.audit_status === 'rejected' ? 'bg-red-900 text-red-300' : 'bg-amber-900 text-amber-300'}">${l.audit_status}</span></td>
           <td class="py-3">
             ${canAudit ? `
-              <button onclick="auditLead(${l.id}, 'approved')" class="text-xs bg-emerald-700 px-2 py-1 rounded mr-1">Approve</button>
-              <button onclick="auditLead(${l.id}, 'rejected')" class="text-xs bg-red-700 px-2 py-1 rounded">Reject</button>
+              <button onclick="auditLead(${l.id}, 'approved')" class="text-xs bg-emerald-700 hover:bg-emerald-600 px-2 py-1 rounded mr-1">Approve</button>
+              <button onclick="auditLead(${l.id}, 'rejected')" class="text-xs bg-red-700 hover:bg-red-600 px-2 py-1 rounded">Reject</button>
             ` : '-'}
           </td>
         </tr>
@@ -326,57 +713,26 @@
       loadLeads();
     }
 
-    async function handleAttendance() {
-      const today = new Date().toISOString().split('T')[0];
-      const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
-
-      if (!existing) {
-        await db.from('attendance').insert([{ user_id: currentUser.id, work_date: today, check_in: new Date().toISOString() }]);
-        alert('Checked-In! 8-hour shift started.');
-      } else if (!existing.check_out) {
-        const diffHrs = ((new Date() - new Date(existing.check_in)) / 36e5).toFixed(2);
-        await db.from('attendance').update({ check_out: new Date().toISOString(), total_hours: diffHrs }).eq('id', existing.id);
-        alert(`Checked-Out! Logged: ${diffHrs} hrs`);
-      } else {
-        alert('Shift already completed today.');
-      }
-      loadAttendance();
+    function exportApprovedLeadsCSV() {
+      const approved = allLeadsCache.filter(l => l.audit_status === 'approved');
+      if (!approved.length) return alert("No approved leads available to export.");
+      const headers = ["Lead-ID", "Clinic Name", "Website", "Owner Name", "Owner Email", "General Email", "Submitted By"];
+      const rows = approved.map(l => [l.lead_code, l.clinic_name, l.website, l.owner_name, l.owner_email, l.general_email, l.profiles?.full_name].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(","));
+      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `Webnocks_Approved_Leads_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
 
-    async function loadAttendance() {
-      const { data } = await db.from('attendance').select('*, profiles(full_name)').order('work_date', { ascending: false }).limit(20);
-      document.getElementById('attendance-list').innerHTML = (data || []).map(a => `
-        <div class="flex justify-between items-center bg-zinc-900 p-3 rounded-lg">
-          <div>
-            <div class="font-medium">${a.profiles?.full_name || 'Member'}</div>
-            <div class="text-xs text-zinc-400">Date: ${a.work_date}</div>
-          </div>
-          <div class="text-right text-xs">
-            <div class="text-emerald-400">Logged: ${a.total_hours || 'Active'} hrs</div>
-            <div class="text-zinc-500">Target: 8.00 hrs</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function submitHoliday(e) {
+    async function updateMyPaymentDetails(e) {
       e.preventDefault();
-      await db.from('holidays').insert([{
-        holiday_date: document.getElementById('hol-date').value,
-        title: document.getElementById('hol-title').value
-      }]);
-      document.getElementById('holiday-form').reset();
-      loadHolidays();
-    }
-
-    async function loadHolidays() {
-      const { data } = await db.from('holidays').select('*').order('holiday_date', { ascending: true });
-      document.getElementById('holiday-list').innerHTML = (data || []).map(h => `
-        <div class="flex justify-between bg-zinc-900 p-2.5 rounded">
-          <span>${h.title}</span>
-          <span class="text-zinc-400 font-mono text-xs">${h.holiday_date}</span>
-        </div>
-      `).join('') || '<p class="text-zinc-500 text-xs">No custom holidays added yet.</p>';
+      const val = document.getElementById('my-bank-upi').value.trim();
+      await db.from('profiles').update({ bank_or_upi: val }).eq('id', currentUser.id);
+      alert("Payment details updated!");
+      loadManagementData();
     }
 
     async function submitSalary(e) {
@@ -407,7 +763,6 @@
 
     async function loadManagementData() {
       const { data } = await db.from('profiles').select('*').order('joining_date', { ascending: false });
-      
       document.getElementById('salary-user').innerHTML = (data || []).map(u => `<option value="${u.id}">${u.full_name} (${u.role})</option>`).join('');
 
       document.getElementById('mgmt-table-body').innerHTML = (data || []).map(u => `
@@ -425,7 +780,7 @@
           </td>
           <td class="py-3">
             <span class="px-2 py-0.5 rounded text-xs ${u.is_approved ? 'bg-emerald-950 text-emerald-400' : 'bg-red-950 text-red-400'}">
-              ${u.is_approved ? 'Approved' : 'Blocked / Pending'}
+              ${u.is_approved ? 'Approved' : 'Blocked'}
             </span>
           </td>
           <td class="py-3 font-mono text-xs">${u.bank_or_upi || '-'}</td>
