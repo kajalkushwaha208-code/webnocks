@@ -48,7 +48,7 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- 0. पब्लिक वेबसाइट लीड कैप्चर फॉर्म (?form=lead खोलने पर दिखेगा) -->
+  <!-- 0. पब्लिक वेबसाइट लीड कैप्चर फॉर्म (?form=lead) -->
   <div id="public-form-section" class="hidden flex items-center justify-center min-h-screen p-4">
     <div class="glass-card p-8 w-full max-w-lg">
       <div class="flex items-center gap-2.5 mb-2">
@@ -148,7 +148,6 @@
     </nav>
 
     <div class="max-w-7xl mx-auto px-4 md:px-6 pt-5 pb-16">
-      <!-- नेविगेशन टैब्स -->
       <div class="flex gap-2 border-b border-white/10 pb-3 overflow-x-auto">
         <button onclick="switchTab('dashboard', this)" class="tab-btn btn-primary text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shadow">1. Dashboard & ROI</button>
         <button onclick="switchTab('leads', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">2. Leads & Pipeline</button>
@@ -186,13 +185,10 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- सोर्स-वाइज़ आरओआई (Source-wise ROI) -->
           <div class="glass-card p-6">
             <h3 class="text-base font-bold text-white mb-4">Source-Wise Lead & Conversion ROI</h3>
             <div id="source-roi-list" class="space-y-3 text-xs"></div>
           </div>
-
-          <!-- टीम परफॉर्मेंस रिपोर्ट -->
           <div class="glass-card p-6">
             <h3 class="text-base font-bold text-white mb-4">Team Performance Leaderboard</h3>
             <div id="team-perf-list" class="space-y-3 text-xs"></div>
@@ -202,7 +198,6 @@
 
       <!-- टैब 2: लीड्स, पाइपलाइन और कम्युनिकेशन -->
       <div id="tab-leads" class="tab-content hidden py-6 space-y-6">
-        <!-- नया लीड फॉर्म -->
         <div class="glass-card p-6">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
             <div>
@@ -249,7 +244,6 @@
           </form>
         </div>
 
-        <!-- सर्च और मल्टी-फिल्टर बार -->
         <div class="glass-card p-5 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
             <input type="text" id="filter-search" oninput="renderLeadsTable()" placeholder="🔍 Search name, phone, tag, ID..." class="input-box md:col-span-2">
@@ -278,7 +272,6 @@
             </select>
           </div>
 
-          <!-- बल्क व्हाट्सएप / ईमेल कैंपेन बार -->
           <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/10 text-xs">
             <span class="text-zinc-400">Click <strong>Open 360°</strong> on any lead for WhatsApp, Email, Call Logs & Notes.</span>
             <button onclick="openBulkCampaignModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg font-medium">📢 Bulk WhatsApp / Email Templates</button>
@@ -324,7 +317,6 @@
       <!-- टैब 4: सेल्स कोट्स और सर्विस कैटलॉग -->
       <div id="tab-sales" class="tab-content hidden py-6 space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- सर्विस कैटलॉग -->
           <div class="glass-card p-6 space-y-4">
             <h2 class="text-base font-bold text-white">Product & Service Catalog</h2>
             <form onsubmit="submitCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -335,7 +327,6 @@
             <div id="catalog-list" class="space-y-2 text-xs"></div>
           </div>
 
-          <!-- कोट / प्रपोजल जनरेटर -->
           <div class="glass-card p-6 space-y-4">
             <h2 class="text-base font-bold text-white">Create Quote / Proposal</h2>
             <form onsubmit="submitQuote(event)" class="space-y-3">
@@ -497,7 +488,6 @@
           </div>
         </div>
 
-        <!-- टीम कंट्रोल -->
         <div class="glass-card p-6 overflow-x-auto">
           <h2 class="text-base font-bold text-white mb-4">Team Roles & Access Control</h2>
           <table class="w-full text-left text-sm">
@@ -514,7 +504,6 @@
           </table>
         </div>
 
-        <!-- सिस्टम ऑडिट लॉग -->
         <div class="glass-card p-6 overflow-x-auto">
           <h2 class="text-base font-bold text-white mb-4">System Audit Log (Who Changed What)</h2>
           <div id="audit-logs-list" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
@@ -523,7 +512,7 @@
     </div>
   </div>
 
-  <!-- 360° लीड कम्युनिकेशन और एक्टिविटी ड्रॉअर (Modal) -->
+  <!-- 360° लीड कम्युनिकेशन और एक्टिविटी ड्रॉअर -->
   <div id="lead-drawer-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-end z-50">
     <div class="glass-card h-full w-full max-w-xl rounded-none md:rounded-l-2xl p-6 overflow-y-auto flex flex-col justify-between">
       <div class="space-y-5">
@@ -536,14 +525,12 @@
           <button onclick="closeLeadDrawer()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg text-xs">✕ Close</button>
         </div>
 
-        <!-- 1-क्लिक कम्युनिकेशन बार (WhatsApp, Call, Email) -->
         <div class="grid grid-cols-3 gap-2">
           <a id="drawer-wa-btn" href="#" target="_blank" onclick="logQuickComm('WhatsApp')" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-center py-2.5 rounded-xl text-xs font-semibold">💬 WhatsApp</a>
           <a id="drawer-call-btn" href="#" onclick="logQuickComm('Call')" class="bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-center py-2.5 rounded-xl text-xs font-semibold">📞 Click-to-Call</a>
           <a id="drawer-mail-btn" href="#" onclick="logQuickComm('Email')" class="bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 text-center py-2.5 rounded-xl text-xs font-semibold">✉️ Send Email</a>
         </div>
 
-        <!-- एक्टिविटी लॉग फॉर्म -->
         <form onsubmit="submitLeadActivity(event)" class="bg-zinc-900/80 p-4 rounded-xl border border-white/10 space-y-3">
           <div class="text-xs font-semibold text-zinc-300">Log Call, Meeting, Email or Note</div>
           <div class="flex gap-2">
@@ -559,7 +546,6 @@
           <button type="submit" class="w-full btn-primary text-white text-xs font-semibold py-2 rounded-lg">Save Activity to Timeline</button>
         </form>
 
-        <!-- एक्टिविटी टाइमलाइन -->
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Activity History</h4>
           <div id="drawer-activity-list" class="space-y-2.5 text-xs"></div>
@@ -592,7 +578,7 @@
   <div id="bulk-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
     <div class="glass-card p-6 w-full max-w-lg space-y-4">
       <h3 class="text-base font-bold text-white">Quick WhatsApp & Email Pitch Templates</h3>
-      <textarea id="bulk-template-text" rows="5" class="input-box text-xs">Hi {{Name}}, this is from Webnocks Australia. We reviewed {{Clinic}} and noticed great potential to boost your local patient bookings. Can we share a quick 2-minute proposal?</textarea>
+      <textarea id="bulk-template-text" rows="5" class="input-box text-xs">Hi [Name], this is from Webnocks Australia. We reviewed [Clinic] and noticed great potential to boost your local patient bookings. Can we share a quick 2-minute proposal?</textarea>
       <div class="flex justify-end gap-2">
         <button onclick="document.getElementById('bulk-modal').classList.add('hidden')" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs">Close</button>
         <button onclick="navigator.clipboard.writeText(document.getElementById('bulk-template-text').value); alert('Template Copied!')" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Copy Template</button>
@@ -614,7 +600,6 @@
     let activeDrawerLead = null;
     let calCurrentDate = new Date();
 
-    // पब्लिक फॉर्म चेक (?form=lead)
     if (new URLSearchParams(window.location.search).get('form') === 'lead') {
       document.getElementById('auth-section').classList.add('hidden');
       document.getElementById('public-form-section').classList.remove('hidden');
@@ -784,7 +769,6 @@
       loadTickets();
     }
 
-    // लीड सबमिशन और ऑटो-असाइनमेंट (Auto-Assign + Automation)
     async function submitLead(e) {
       e.preventDefault();
       let assigneeId = document.getElementById('lead-assignee').value;
@@ -819,7 +803,6 @@
 
       if (error) return alert("Duplicate Blocked: " + error.message);
 
-      // ऑटोमेशन: लीड आते ही पहला फॉलो-अप टास्क अपने आप बनाना
       const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       await db.from('followups').insert([{
         lead_id: inserted.id,
@@ -837,8 +820,6 @@
     async function loadLeads() {
       const { data } = await db.from('leads').select('*, owner:assigned_to(full_name)').order('created_at', { ascending: false });
       allLeadsCache = data || [];
-      
-      // ड्रॉपडाउन अपडेट करना
       const optionsHtml = allLeadsCache.map(l => `<option value="${l.id}">${l.lead_code} - ${l.clinic_name}</option>`).join('');
       document.getElementById('task-lead-select').innerHTML = optionsHtml;
       document.getElementById('quote-lead-select').innerHTML = optionsHtml;
@@ -900,7 +881,6 @@
       `).join('');
     }
 
-    // स्टेज बदलने पर ऑटोमेशन (Stage Change Automation)
     async function updateLeadStage(id, newStage, clinicName) {
       await db.from('leads').update({ stage: newStage }).eq('id', id);
       if (newStage === 'Proposal') {
@@ -930,7 +910,6 @@
       loadLeads();
     }
 
-    // 360° कम्युनिकेशन ड्रॉअर
     async function openLeadDrawer(leadId) {
       activeDrawerLead = allLeadsCache.find(l => l.id === leadId);
       if (!activeDrawerLead) return;
@@ -992,7 +971,6 @@
       `).join('') || '<p class="text-zinc-500">No activity logged yet.</p>';
     }
 
-    // फॉलो-अप टास्क और ओवरड्यू अलर्ट
     async function submitFollowupTask(e) {
       e.preventDefault();
       await db.from('followups').insert([{
@@ -1041,7 +1019,6 @@
       loadFollowupTasks();
     }
 
-    // कैटलॉग और कोट्स
     async function submitCatalogItem(e) {
       e.preventDefault();
       await db.from('catalog_items').insert([{
@@ -1088,7 +1065,6 @@
       `).join('');
     }
 
-    // रिपोर्टिंग और एनालिटिक्स
     function updateAnalyticsDashboard() {
       const total = allLeadsCache.length;
       const approved = allLeadsCache.filter(l => l.audit_status === 'approved').length;
@@ -1102,7 +1078,6 @@
       document.getElementById('kpi-won-count').innerText = `${won} Deals Closed Won`;
       document.getElementById('kpi-pipeline-val').innerText = `$${pipeVal.toLocaleString()}`;
 
-      // Source ROI
       const sources = {};
       allLeadsCache.forEach(l => {
         const s = l.source || 'Manual';
@@ -1118,7 +1093,6 @@
         </div>
       `).join('') || '<p class="text-zinc-500">No source data yet.</p>';
 
-      // Team Performance
       const teamStats = {};
       allLeadsCache.forEach(l => {
         const name = l.owner?.full_name || 'Unassigned';
@@ -1134,7 +1108,6 @@
       `).join('');
     }
 
-    // CSV Export & Import
     function exportApprovedLeadsCSV() {
       if (!allLeadsCache.length) return alert("No leads to export.");
       const headers = ["Lead-ID", "Clinic Name", "Owner", "Phone", "Email", "Website", "Source", "Stage", "Deal Value", "Audit Status"];
@@ -1165,7 +1138,6 @@
       loadLeads();
     }
 
-    // टिकट और इरेज़ सिस्टम
     async function submitTicket(e) {
       e.preventDefault();
       await db.from('tickets').insert([{
@@ -1205,7 +1177,6 @@
       loadTickets();
     }
 
-    // अटेंडेंस, कैलेंडर और टाइमिंग एडिटर
     async function checkTodayShiftStatus() {
       const today = new Date().toISOString().split('T')[0];
       const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
