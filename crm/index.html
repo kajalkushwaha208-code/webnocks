@@ -2,220 +2,438 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Webnocks CRM | Workspace Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Webnocks CRM | Enterprise Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { background-color: #09090b; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
-    .card { background-color: #18181b; border: 1px solid #27272a; border-radius: 0.75rem; }
-    .input-box { background-color: #09090b; border: 1px solid #3f3f46; color: #fff; border-radius: 0.5rem; padding: 0.5rem 0.75rem; width: 100%; font-size: 0.875rem; }
-    .input-box:focus { outline: none; border-color: #3b82f6; }
+    body {
+      background: radial-gradient(circle at top left, #0f172a, #09090b 45%, #020617);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .glass-card {
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .input-box {
+      background-color: rgba(9, 9, 11, 0.88);
+      border: 1px solid rgba(113, 113, 122, 0.35);
+      color: #fff;
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.8rem;
+      width: 100%;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+    .input-box:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #4338ca);
+    }
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- 1. लॉगिन और ओटीपी-आधारित साइन-अप स्क्रीन -->
-  <div id="auth-section" class="flex items-center justify-center min-h-screen p-4">
-    <div class="card p-8 w-full max-w-md shadow-2xl">
-      <div class="flex items-center justify-between mb-2">
-        <h1 class="text-2xl font-bold text-white">Webnocks CRM</h1>
-        <span class="text-xs bg-blue-950 text-blue-400 border border-blue-800 px-2 py-0.5 rounded">OTP Verified</span>
+  <!-- 0. पब्लिक वेबसाइट लीड कैप्चर फॉर्म (?form=lead खोलने पर दिखेगा) -->
+  <div id="public-form-section" class="hidden flex items-center justify-center min-h-screen p-4">
+    <div class="glass-card p-8 w-full max-w-lg">
+      <div class="flex items-center gap-2.5 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white">W</div>
+        <h1 class="text-xl font-bold text-white">Webnocks Inquiry Form</h1>
       </div>
-      <p class="text-sm text-zinc-400 mb-6">Authorized Team Portal</p>
+      <p class="text-xs text-zinc-400 mb-6">Submit your clinic or business details. Our team will connect with you shortly.</p>
+      <form onsubmit="submitPublicWebLead(event)" class="space-y-4">
+        <input type="text" id="pub-clinic" placeholder="Clinic / Business Name *" required class="input-box">
+        <input type="text" id="pub-owner" placeholder="Contact Person Name *" required class="input-box">
+        <input type="tel" id="pub-phone" placeholder="Phone / WhatsApp Number (with country code) *" required class="input-box">
+        <input type="email" id="pub-email" placeholder="Email Address *" required class="input-box">
+        <input type="url" id="pub-web" placeholder="Website URL (https://...)" required class="input-box">
+        <button type="submit" id="pub-btn" class="w-full btn-primary text-white font-semibold py-2.5 rounded-xl">Submit Inquiry</button>
+      </form>
+      <p id="pub-msg" class="text-emerald-400 text-xs mt-4 p-3 bg-emerald-950/60 border border-emerald-800 rounded-xl hidden"></p>
+    </div>
+  </div>
 
-      <!-- लॉगिन / साइन-अप स्विच बटन -->
-      <div class="grid grid-cols-2 gap-2 bg-zinc-900 p-1 rounded-lg mb-6">
-        <button type="button" id="show-login-btn" onclick="toggleAuthMode('login')" class="bg-blue-600 text-white text-xs font-semibold py-2 rounded-md transition">Login</button>
-        <button type="button" id="show-signup-btn" onclick="toggleAuthMode('signup')" class="text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-md transition">New Team Sign-Up</button>
+  <!-- 1. लॉगिन और ओटीपी साइन-अप स्क्रीन -->
+  <div id="auth-section" class="flex items-center justify-center min-h-screen p-4">
+    <div class="glass-card p-8 w-full max-w-md">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow-lg">W</div>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Webnocks <span class="text-blue-400">CRM</span></h1>
+        </div>
+        <span class="text-[11px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/30 px-2.5 py-0.5 rounded-full">Enterprise</span>
+      </div>
+      <p class="text-xs text-zinc-400 mb-6">Sales, Pipeline, Communication & AUS Operations</p>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 mb-6">
+        <button type="button" id="show-login-btn" onclick="toggleAuthMode('login')" class="bg-blue-600 text-white text-xs font-semibold py-2 rounded-lg transition">Member Login</button>
+        <button type="button" id="show-signup-btn" onclick="toggleAuthMode('signup')" class="text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-lg transition">New Team Sign-Up</button>
       </div>
       
-      <!-- लॉगिन फॉर्म -->
       <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Work Email</label>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Work Email</label>
           <input type="email" id="login-email" required class="input-box" placeholder="name@webnocks.work">
         </div>
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Password</label>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Password</label>
           <input type="password" id="login-password" required class="input-box" placeholder="••••••••">
         </div>
-        <button type="submit" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition">Login to Workspace</button>
+        <button type="submit" id="login-btn" class="w-full btn-primary text-white font-semibold py-2.5 rounded-xl shadow-lg">Login to Workspace</button>
       </form>
 
-      <!-- साइन-अप फॉर्म (केवल एडमिन ओटीपी/कोड के साथ) -->
       <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-4 hidden">
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Full Name</label>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Full Name</label>
           <input type="text" id="signup-name" required class="input-box" placeholder="e.g. Rahul Sharma">
         </div>
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Email Address</label>
-          <input type="email" id="signup-email" required class="input-box" placeholder="rahul@gmail.com">
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Email Address</label>
+          <input type="email" id="signup-email" required class="input-box" placeholder="name@webnocks.work">
         </div>
         <div>
-          <label class="block text-xs text-zinc-400 mb-1">Create Password (Min 6 chars)</label>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Create Password (Min 6 chars)</label>
           <input type="password" id="signup-password" minlength="6" required class="input-box" placeholder="••••••••">
         </div>
         <div>
           <label class="block text-xs text-amber-400 font-semibold mb-1">Admin Invite OTP / Secret Code *</label>
-          <input type="text" id="signup-otp" required class="input-box border-amber-600/60" placeholder="Ask Admin for Invite OTP">
+          <input type="text" id="signup-otp" required class="input-box border-amber-500/50" placeholder="Enter Admin Invite Code">
         </div>
-        <button type="submit" id="signup-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg transition">Verify OTP & Create Account</button>
+        <button type="submit" id="signup-btn" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold py-2.5 rounded-xl shadow-lg transition">Verify OTP & Create Account</button>
       </form>
 
-      <p id="auth-error" class="text-red-400 text-xs mt-4 p-3 bg-red-950/50 border border-red-900 rounded hidden"></p>
-      <p id="auth-success" class="text-emerald-400 text-xs mt-4 p-3 bg-emerald-950/50 border border-emerald-900 rounded hidden"></p>
+      <p id="auth-error" class="text-red-400 text-xs mt-4 p-3 bg-red-950/60 border border-red-800/60 rounded-xl hidden"></p>
+      <p id="auth-success" class="text-emerald-400 text-xs mt-4 p-3 bg-emerald-950/60 border border-emerald-800/60 rounded-xl hidden"></p>
     </div>
   </div>
 
-  <!-- 2. मुख्य डैशबोर्ड -->
+  <!-- 2. मुख्य एंटरप्राइज़ डैशबोर्ड -->
   <div id="dashboard-section" class="hidden">
-    <nav class="border-b border-zinc-800 bg-zinc-950 px-6 py-4 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-40">
-      <div>
-        <span class="text-xl font-bold text-white">Webnocks <span class="text-blue-500">CRM</span></span>
-        <span id="user-badge" class="ml-3 text-xs bg-zinc-800 text-zinc-300 px-2.5 py-1 rounded-full">Role</span>
+    <nav class="border-b border-white/10 bg-zinc-950/90 backdrop-blur-md px-4 md:px-6 py-3 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-40">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow">W</div>
+        <div>
+          <span class="text-base md:text-lg font-bold tracking-tight text-white">Webnocks <span class="text-blue-400">CRM</span></span>
+          <span id="user-badge" class="ml-2 text-[10px] md:text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full">Role</span>
+        </div>
       </div>
       
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-right">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Active Shift Watch (8h Goal)</div>
-          <div id="shift-watch" class="text-sm font-mono font-bold text-amber-400">Not Checked-In</div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="bg-zinc-900 border border-white/10 px-3 py-1 rounded-xl text-right">
+          <div class="text-[9px] uppercase tracking-wider text-zinc-400">Shift Timer (8h)</div>
+          <div id="shift-watch" class="text-xs font-mono font-bold text-amber-400">Not Checked-In</div>
         </div>
-
-        <div class="text-right">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Sydney Time (AUS)</div>
-          <div id="aus-clock" class="text-sm font-mono font-semibold text-emerald-400">--:--:--</div>
+        <div class="bg-zinc-900 border border-white/10 px-3 py-1 rounded-xl text-right hidden sm:block">
+          <div class="text-[9px] uppercase tracking-wider text-zinc-400">Sydney (AUS)</div>
+          <div id="aus-clock" class="text-xs font-mono font-bold text-emerald-400">--:--:--</div>
         </div>
-
-        <button id="checkin-btn" onclick="handleAttendance()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">Check-In</button>
-        <button onclick="logout()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm px-3 py-2 rounded-lg">Logout</button>
+        <button id="checkin-btn" onclick="handleAttendance()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow transition">Check-In</button>
+        <button onclick="logout()" class="bg-zinc-800 hover:bg-red-950 text-zinc-300 text-xs font-medium px-3 py-2 rounded-xl transition">Logout</button>
       </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto px-6 pt-6 pb-12">
-      <div class="flex gap-2 border-b border-zinc-800 pb-3 overflow-x-auto">
-        <button onclick="switchTab('leads', this)" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">1. Lead Data & Audit</button>
-        <button onclick="switchTab('attendance', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">2. Attendance & AUS Calendar</button>
-        <button onclick="switchTab('salary', this)" class="tab-btn bg-zinc-900 text-zinc-400 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">3. Salary & Bank/UPI</button>
-        <button id="mgmt-tab-btn" onclick="switchTab('management', this)" class="tab-btn hidden bg-purple-900/40 border border-purple-700 text-purple-300 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">4. Management & Invite OTP</button>
+    <div class="max-w-7xl mx-auto px-4 md:px-6 pt-5 pb-16">
+      <!-- नेविगेशन टैब्स -->
+      <div class="flex gap-2 border-b border-white/10 pb-3 overflow-x-auto">
+        <button onclick="switchTab('dashboard', this)" class="tab-btn btn-primary text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shadow">1. Dashboard & ROI</button>
+        <button onclick="switchTab('leads', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">2. Leads & Pipeline</button>
+        <button onclick="switchTab('tasks', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">3. Follow-ups & Tasks <span id="overdue-badge" class="ml-1 bg-red-600 text-white px-1.5 py-0.2 rounded-full text-[10px] hidden">0</span></button>
+        <button onclick="switchTab('sales', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">4. Quotes & Catalog</button>
+        <button onclick="switchTab('attendance', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">5. Attendance & AUS Cal</button>
+        <button onclick="switchTab('salary', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">6. Salary & Payouts</button>
+        <button onclick="switchTab('tickets', this)" class="tab-btn bg-zinc-900/80 border border-white/5 text-zinc-400 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">7. Support Tickets</button>
+        <button id="mgmt-tab-btn" onclick="switchTab('management', this)" class="tab-btn hidden bg-purple-950/50 border border-purple-500/40 text-purple-300 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">8. Admin, Audit & API</button>
       </div>
 
-      <!-- टैब 1: लीड डेटा -->
-      <div id="tab-leads" class="tab-content py-6 space-y-6">
-        <div class="card p-6">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-semibold">Submit Australia Lead Data</h2>
-            <span id="lead-stats" class="text-xs bg-zinc-800 px-3 py-1 rounded-full text-zinc-300">Loading stats...</span>
+      <!-- टैब 1: रिपोर्टिंग और एनालिटिक्स डैशबोर्ड -->
+      <div id="tab-dashboard" class="tab-content py-6 space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card p-5">
+            <div class="text-xs text-zinc-400">Total Leads</div>
+            <div id="kpi-total-leads" class="text-2xl font-bold text-white mt-1">0</div>
+            <div id="kpi-approved-leads" class="text-[11px] text-emerald-400 mt-1">0 Approved</div>
           </div>
-          <form id="lead-form" onsubmit="submitLead(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input type="text" id="lead-code" placeholder="Lead-ID (e.g. Aus-Dl_023)" required class="input-box">
-            <input type="text" id="clinic-name" placeholder="Clinic Name" required class="input-box">
-            <input type="url" id="website" placeholder="Website URL (https://...)" required class="input-box">
-            <input type="text" id="owner-name" placeholder="Owner Name" class="input-box">
-            <input type="email" id="owner-email" placeholder="Owner Mail ID" class="input-box">
-            <input type="email" id="general-email" placeholder="General Email ID" class="input-box">
-            <button type="submit" class="md:col-span-3 bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg">Submit Lead</button>
+          <div class="glass-card p-5">
+            <div class="text-xs text-zinc-400">Conversion Rate (Won)</div>
+            <div id="kpi-conv-rate" class="text-2xl font-bold text-blue-400 mt-1">0%</div>
+            <div id="kpi-won-count" class="text-[11px] text-zinc-400 mt-1">0 Deals Won</div>
+          </div>
+          <div class="glass-card p-5">
+            <div class="text-xs text-zinc-400">Active Pipeline Value</div>
+            <div id="kpi-pipeline-val" class="text-2xl font-bold text-amber-400 mt-1">$0</div>
+            <div class="text-[11px] text-zinc-400 mt-1">Estimated Deal Value (AUD)</div>
+          </div>
+          <div class="glass-card p-5">
+            <div class="text-xs text-zinc-400">Pending Follow-ups</div>
+            <div id="kpi-pending-tasks" class="text-2xl font-bold text-rose-400 mt-1">0</div>
+            <div class="text-[11px] text-zinc-400 mt-1">Calls / Tasks Due</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- सोर्स-वाइज़ आरओआई (Source-wise ROI) -->
+          <div class="glass-card p-6">
+            <h3 class="text-base font-bold text-white mb-4">Source-Wise Lead & Conversion ROI</h3>
+            <div id="source-roi-list" class="space-y-3 text-xs"></div>
+          </div>
+
+          <!-- टीम परफॉर्मेंस रिपोर्ट -->
+          <div class="glass-card p-6">
+            <h3 class="text-base font-bold text-white mb-4">Team Performance Leaderboard</h3>
+            <div id="team-perf-list" class="space-y-3 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- टैब 2: लीड्स, पाइपलाइन और कम्युनिकेशन -->
+      <div id="tab-leads" class="tab-content hidden py-6 space-y-6">
+        <!-- नया लीड फॉर्म -->
+        <div class="glass-card p-6">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Add New Contact / Lead (Auto-Assign Enabled)</h2>
+              <p class="text-xs text-zinc-400">Duplicate websites/phones are blocked. Unassigned leads auto-assign to active agents.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs px-3 py-1.5 rounded-xl cursor-pointer">
+                ⬆ Import CSV
+                <input type="file" accept=".csv" onchange="importLeadsCSV(event)" class="hidden">
+              </label>
+              <button onclick="exportApprovedLeadsCSV()" class="bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-xl">⬇ Export CSV</button>
+            </div>
+          </div>
+          <form id="lead-form" onsubmit="submitLead(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <input type="text" id="lead-code" placeholder="Lead-ID (e.g. Aus-024) *" required class="input-box">
+            <input type="text" id="clinic-name" placeholder="Company / Clinic Name *" required class="input-box">
+            <input type="text" id="owner-name" placeholder="Contact Person Name" class="input-box">
+            <input type="tel" id="lead-phone" placeholder="Phone / WhatsApp (+61...)" class="input-box">
+            <input type="email" id="owner-email" placeholder="Email Address" class="input-box">
+            <input type="url" id="website" placeholder="Website URL (https://...) *" required class="input-box">
+            <select id="lead-source" class="input-box">
+              <option value="Cold Research">Source: Cold Research</option>
+              <option value="Website Form">Source: Website Form</option>
+              <option value="Facebook/Google Ads">Source: Meta / Google Ads</option>
+              <option value="WhatsApp Inquiry">Source: WhatsApp</option>
+              <option value="Referral">Source: Referral</option>
+            </select>
+            <select id="lead-stage" class="input-box">
+              <option value="New">Stage: New</option>
+              <option value="Contacted">Stage: Contacted</option>
+              <option value="Interested">Stage: Interested</option>
+              <option value="Proposal">Stage: Proposal</option>
+              <option value="Won">Stage: Won</option>
+              <option value="Lost">Stage: Lost</option>
+            </select>
+            <input type="number" step="0.01" id="lead-value" placeholder="Deal Value (AUD $)" class="input-box">
+            <input type="date" id="lead-close-date" title="Expected Close Date" class="input-box">
+            <input type="text" id="lead-tags" placeholder="Tags (e.g. Dental, Sydney, VIP)" class="input-box">
+            <select id="lead-assignee" class="input-box">
+              <option value="AUTO">Assign: Auto-Assign (Round Robin)</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 md:col-span-4 btn-primary text-white font-semibold py-2.5 rounded-xl shadow">Save Lead & Trigger Automation</button>
           </form>
         </div>
 
-        <div class="card p-6 overflow-x-auto">
-          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <h2 class="text-lg font-semibold">Leads & Daily Audit</h2>
-            <button onclick="exportApprovedLeadsCSV()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-400 text-xs px-3 py-1.5 rounded-lg">⬇ Download Approved Leads (CSV/Excel)</button>
-          </div>
-          <table class="w-full text-left text-sm">
-            <thead class="text-zinc-400 border-b border-zinc-800">
-              <tr>
-                <th class="pb-3">Lead-ID</th>
-                <th class="pb-3">Clinic Name</th>
-                <th class="pb-3">Website</th>
-                <th class="pb-3">Owner & Email</th>
-                <th class="pb-3">Submitted By</th>
-                <th class="pb-3">Status</th>
-                <th class="pb-3">Audit (Admin/Mgmt)</th>
-              </tr>
-            </thead>
-            <tbody id="leads-table-body" class="divide-y divide-zinc-800"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- टैब 2: अटेंडेंस और कैलेंडर -->
-      <div id="tab-attendance" class="tab-content hidden py-6 space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="card p-6 lg:col-span-1">
-            <div class="flex justify-between items-center mb-3">
-              <h2 class="text-lg font-semibold">AUS Calendar</h2>
-              <div class="flex gap-1">
-                <button onclick="changeCalMonth(-1)" class="bg-zinc-800 px-2 py-1 rounded text-xs">◀</button>
-                <span id="cal-month-label" class="text-xs font-semibold px-2 py-1">Month</span>
-                <button onclick="changeCalMonth(1)" class="bg-zinc-800 px-2 py-1 rounded text-xs">▶</button>
-              </div>
-            </div>
-            <p class="text-xs text-zinc-400 mb-3">
-              <span class="inline-block w-2.5 h-2.5 bg-red-900 border border-red-600 rounded-sm mr-1"></span>Sat-Sun Off
-              <span class="inline-block w-2.5 h-2.5 bg-amber-800 border border-amber-500 rounded-sm ml-3 mr-1"></span>AUS Holiday
-            </p>
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-zinc-400 font-semibold mb-1">
-              <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="text-red-400">Sat</div><div class="text-red-400">Sun</div>
-            </div>
-            <div id="aus-calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
-            
-            <div class="mt-4 pt-4 border-t border-zinc-800">
-              <h3 class="text-xs font-semibold text-zinc-300 mb-2">Upcoming Public Holidays</h3>
-              <div id="holiday-list" class="space-y-1.5 text-xs"></div>
-            </div>
+        <!-- सर्च और मल्टी-फिल्टर बार -->
+        <div class="glass-card p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+            <input type="text" id="filter-search" oninput="renderLeadsTable()" placeholder="🔍 Search name, phone, tag, ID..." class="input-box md:col-span-2">
+            <select id="filter-stage" onchange="renderLeadsTable()" class="input-box">
+              <option value="ALL">All Pipeline Stages</option>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Interested">Interested</option>
+              <option value="Proposal">Proposal</option>
+              <option value="Won">Won</option>
+              <option value="Lost">Lost</option>
+            </select>
+            <select id="filter-source" onchange="renderLeadsTable()" class="input-box">
+              <option value="ALL">All Sources</option>
+              <option value="Cold Research">Cold Research</option>
+              <option value="Website Form">Website Form</option>
+              <option value="Facebook/Google Ads">Meta / Google Ads</option>
+              <option value="WhatsApp Inquiry">WhatsApp</option>
+              <option value="Referral">Referral</option>
+            </select>
+            <select id="filter-audit" onchange="renderLeadsTable()" class="input-box">
+              <option value="ALL">All Audit Status</option>
+              <option value="pending">Pending Audit</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
           </div>
 
-          <div class="card p-6 lg:col-span-2 overflow-x-auto">
-            <div class="mb-4">
-              <h2 class="text-lg font-semibold">Attendance & Timing Logs (8-Hour Shift)</h2>
-              <p class="text-xs text-zinc-400">Admin & Management can edit Check-In / Check-Out timings anytime.</p>
-            </div>
+          <!-- बल्क व्हाट्सएप / ईमेल कैंपेन बार -->
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/10 text-xs">
+            <span class="text-zinc-400">Click <strong>Open 360°</strong> on any lead for WhatsApp, Email, Call Logs & Notes.</span>
+            <button onclick="openBulkCampaignModal()" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-lg font-medium">📢 Bulk WhatsApp / Email Templates</button>
+          </div>
+
+          <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-              <thead class="text-zinc-400 border-b border-zinc-800">
+              <thead class="text-zinc-400 text-xs uppercase border-b border-white/10">
                 <tr>
-                  <th class="pb-3">Date</th>
-                  <th class="pb-3">Member</th>
-                  <th class="pb-3">Check-In</th>
-                  <th class="pb-3">Check-Out</th>
-                  <th class="pb-3">Total Hrs</th>
-                  <th class="pb-3">Action</th>
+                  <th class="pb-3">Lead & Tags</th>
+                  <th class="pb-3">Contact & Source</th>
+                  <th class="pb-3">Pipeline Stage</th>
+                  <th class="pb-3">Deal Value</th>
+                  <th class="pb-3">Owner</th>
+                  <th class="pb-3">Audit</th>
+                  <th class="pb-3">Actions</th>
                 </tr>
               </thead>
-              <tbody id="attendance-table-body" class="divide-y divide-zinc-800"></tbody>
+              <tbody id="leads-table-body" class="divide-y divide-white/5"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- टैब 3: सैलरी और बैंक/यूपीआई -->
-      <div id="tab-salary" class="tab-content hidden py-6 space-y-6">
-        <div class="card p-6">
-          <h2 class="text-lg font-semibold mb-2">My Payment Details (UPI / Bank Account)</h2>
-          <p class="text-xs text-zinc-400 mb-4">Keep your UPI ID or Bank Account updated to receive daily payouts (₹0.50 per approved lead).</p>
-          <form onsubmit="updateMyPaymentDetails(event)" class="flex flex-wrap gap-3">
-            <input type="text" id="my-bank-upi" placeholder="Enter UPI ID (e.g. name@okaxis) or Bank A/C & IFSC" class="input-box max-w-md" required>
-            <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-5 py-2 rounded-lg">Save Payment Info</button>
+      <!-- टैब 3: फॉलो-अप रिमाइंडर्स और टास्क्स -->
+      <div id="tab-tasks" class="tab-content hidden py-6 space-y-6">
+        <div class="glass-card p-6">
+          <h2 class="text-base font-bold text-white mb-4">Schedule Follow-Up Call / Task</h2>
+          <form onsubmit="submitFollowupTask(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <select id="task-lead-select" required class="input-box"></select>
+            <input type="text" id="task-title" placeholder="Task (e.g. Follow-up call on proposal)" required class="input-box md:col-span-2">
+            <input type="date" id="task-due-date" required class="input-box">
+            <button type="submit" class="md:col-span-4 btn-primary text-white font-semibold py-2.5 rounded-xl">Add Follow-Up Reminder</button>
           </form>
         </div>
 
-        <div id="admin-salary-box" class="card p-6 hidden">
-          <h2 class="text-lg font-semibold mb-4">Daily Manual Salary Update (Admin Only)</h2>
-          <form id="salary-form" onsubmit="submitSalary(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass-card p-6 overflow-x-auto">
+          <h2 class="text-base font-bold text-white mb-4">Follow-Up Schedule & Overdue Alerts</h2>
+          <div id="tasks-list" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- टैब 4: सेल्स कोट्स और सर्विस कैटलॉग -->
+      <div id="tab-sales" class="tab-content hidden py-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- सर्विस कैटलॉग -->
+          <div class="glass-card p-6 space-y-4">
+            <h2 class="text-base font-bold text-white">Product & Service Catalog</h2>
+            <form onsubmit="submitCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="cat-name" placeholder="Service Name" required class="input-box">
+              <input type="number" step="0.01" id="cat-price" placeholder="Price (AUD)" required class="input-box">
+              <button type="submit" class="btn-primary text-white text-xs font-semibold rounded-xl py-2">Add Item</button>
+            </form>
+            <div id="catalog-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- कोट / प्रपोजल जनरेटर -->
+          <div class="glass-card p-6 space-y-4">
+            <h2 class="text-base font-bold text-white">Create Quote / Proposal</h2>
+            <form onsubmit="submitQuote(event)" class="space-y-3">
+              <select id="quote-lead-select" required class="input-box"></select>
+              <input type="text" id="quote-items" placeholder="Services / Package Details" required class="input-box">
+              <input type="number" step="0.01" id="quote-amount" placeholder="Total Quote Value (AUD $)" required class="input-box">
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 rounded-xl">Generate & Save Quote</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 overflow-x-auto">
+          <h2 class="text-base font-bold text-white mb-4">Generated Quotes & Proposals</h2>
+          <table class="w-full text-left text-sm">
+            <thead class="text-zinc-400 text-xs uppercase border-b border-white/10">
+              <tr>
+                <th class="pb-3">Quote #</th>
+                <th class="pb-3">Client / Clinic</th>
+                <th class="pb-3">Items</th>
+                <th class="pb-3">Amount (AUD)</th>
+                <th class="pb-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="quotes-table-body" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- टैब 5: अटेंडेंस और ऑस्ट्रेलियाई कैलेंडर -->
+      <div id="tab-attendance" class="tab-content hidden py-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="glass-card p-6 lg:col-span-1">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-base font-bold text-white">AUS Calendar</h2>
+              <div class="flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-white/10">
+                <button onclick="changeCalMonth(-1)" class="hover:bg-zinc-800 px-2 py-0.5 rounded text-xs">◀</button>
+                <span id="cal-month-label" class="text-xs font-semibold px-2">Month</span>
+                <button onclick="changeCalMonth(1)" class="hover:bg-zinc-800 px-2 py-0.5 rounded text-xs">▶</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 text-[11px] text-zinc-400 mb-3">
+              <span><span class="inline-block w-2.5 h-2.5 bg-red-900 border border-red-500 rounded-sm mr-1"></span>Sat-Sun Off</span>
+              <span><span class="inline-block w-2.5 h-2.5 bg-amber-800 border border-amber-400 rounded-sm mr-1"></span>AUS Holiday</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-zinc-400 font-semibold mb-1.5">
+              <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="text-red-400">Sat</div><div class="text-red-400">Sun</div>
+            </div>
+            <div id="aus-calendar-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+            
+            <div class="mt-5 pt-4 border-t border-white/10">
+              <h3 class="text-xs font-semibold text-zinc-300 mb-2">Australia Public Holidays</h3>
+              <div id="holiday-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <div class="glass-card p-6 lg:col-span-2 overflow-x-auto">
+            <h2 class="text-base font-bold text-white mb-4">Attendance & Timing Editor (8-Hour Shift)</h2>
+            <table class="w-full text-left text-sm">
+              <thead class="text-zinc-400 text-xs uppercase border-b border-white/10">
+                <tr>
+                  <th class="pb-3">Date</th>
+                  <th class="pb-3">Member</th>
+                  <th class="pb-3">In / Out</th>
+                  <th class="pb-3">Total Hrs</th>
+                  <th class="pb-3">Action</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- टैब 6: सैलरी और बैंक/यूपीआई -->
+      <div id="tab-salary" class="tab-content hidden py-6 space-y-6">
+        <div class="glass-card p-6">
+          <h2 class="text-base font-bold text-white mb-2">My Payment Details (UPI / Bank Account)</h2>
+          <form onsubmit="updateMyPaymentDetails(event)" class="flex flex-wrap gap-3">
+            <input type="text" id="my-bank-upi" placeholder="Enter UPI ID or Bank A/C & IFSC" class="input-box max-w-md" required>
+            <button type="submit" class="btn-primary text-white text-xs font-semibold px-5 py-2.5 rounded-xl">Save Payment Info</button>
+          </form>
+        </div>
+
+        <div id="admin-salary-box" class="glass-card p-6 hidden">
+          <h2 class="text-base font-bold text-white mb-4">Daily Manual Salary Update (Admin Only — ₹0.50/Lead)</h2>
+          <form id="salary-form" onsubmit="submitSalary(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
             <select id="salary-user" required class="input-box"></select>
             <input type="number" id="salary-leads" placeholder="Approved Leads" required class="input-box" oninput="autoCalcINR()">
             <input type="number" step="0.01" id="salary-amount" placeholder="Salary Amount (₹)" required class="input-box">
             <input type="text" id="salary-remarks" placeholder="Note / Date" class="input-box">
-            <button type="submit" class="md:col-span-4 bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-lg">Update Salary</button>
+            <button type="submit" class="md:col-span-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">Update Salary</button>
           </form>
         </div>
 
-        <div class="card p-6 overflow-x-auto">
-          <h2 class="text-lg font-semibold mb-4">Salary Records</h2>
+        <div class="glass-card p-6 overflow-x-auto">
+          <h2 class="text-base font-bold text-white mb-4">Salary Payout History</h2>
           <table class="w-full text-left text-sm">
-            <thead class="text-zinc-400 border-b border-zinc-800">
+            <thead class="text-zinc-400 text-xs uppercase border-b border-white/10">
               <tr>
                 <th class="pb-3">Date</th>
                 <th class="pb-3">Member</th>
@@ -224,75 +442,160 @@
                 <th class="pb-3">Remarks</th>
               </tr>
             </thead>
-            <tbody id="salary-table-body" class="divide-y divide-zinc-800"></tbody>
+            <tbody id="salary-table-body" class="divide-y divide-white/5"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- टैब 4: मैनेजमेंट और इनवाइट ओटीपी कंट्रोल -->
+      <!-- टैब 7: सपोर्ट टिकट और इरेज़ -->
+      <div id="tab-tickets" class="tab-content hidden py-6 space-y-6">
+        <div class="glass-card p-6">
+          <h2 class="text-base font-bold text-white mb-3">Raise Support / Correction Ticket</h2>
+          <form onsubmit="submitTicket(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="text" id="ticket-subject" placeholder="Subject (e.g. Erase Duplicate Lead / Fix Time)" required class="input-box">
+            <input type="text" id="ticket-desc" placeholder="Full Details" required class="input-box md:col-span-2">
+            <button type="submit" class="md:col-span-3 btn-primary text-white font-semibold py-2.5 rounded-xl">Submit Ticket</button>
+          </form>
+        </div>
+
+        <div class="glass-card p-6 overflow-x-auto">
+          <h2 class="text-base font-bold text-white mb-4">Tickets Queue (Resolve or Erase)</h2>
+          <table class="w-full text-left text-sm">
+            <thead class="text-zinc-400 text-xs uppercase border-b border-white/10">
+              <tr>
+                <th class="pb-3">Raised By</th>
+                <th class="pb-3">Subject</th>
+                <th class="pb-3">Details</th>
+                <th class="pb-3">Status</th>
+                <th class="pb-3">Action / Erase</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-table-body" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- टैब 8: एडमिन, ऑडिट लॉग, इनवाइट OTP और API -->
       <div id="tab-management" class="tab-content hidden py-6 space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- इनवाइट ओटीपी / कोड मैनेजर -->
-          <div class="card p-6 border-purple-800/60">
-            <h2 class="text-lg font-semibold mb-1 text-purple-300">Secret Sign-Up Invite OTP / Code</h2>
-            <p class="text-xs text-zinc-400 mb-4">Share this code only with new team members so they can self-register at <strong>webnocks.work/crm/</strong>. Change it anytime to block old codes.</p>
+          <div class="glass-card p-6 border-purple-500/30">
+            <h2 class="text-base font-bold mb-1 text-purple-300">Secret Sign-Up Invite OTP / Code</h2>
+            <p class="text-xs text-zinc-400 mb-3">Share this code with new members to register at <strong>webnocks.work/crm/</strong>.</p>
             <form onsubmit="updateInviteOTP(event)" class="flex gap-2">
-              <input type="text" id="admin-invite-otp" required class="input-box font-mono font-bold text-amber-400" placeholder="e.g. WN2026">
-              <button type="button" onclick="generateRandomOTP()" class="bg-zinc-800 hover:bg-zinc-700 px-3 rounded-lg text-xs whitespace-nowrap">Random OTP</button>
-              <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white px-4 rounded-lg text-xs font-semibold whitespace-nowrap">Save Code</button>
+              <input type="text" id="admin-invite-otp" required class="input-box font-mono font-bold text-amber-400">
+              <button type="button" onclick="generateRandomOTP()" class="bg-zinc-800 px-3 rounded-xl text-xs whitespace-nowrap">Random</button>
+              <button type="submit" class="bg-purple-600 text-white px-4 rounded-xl text-xs font-semibold">Save</button>
             </form>
           </div>
 
-          <!-- छुट्टियां जोड़ने का बॉक्स -->
-          <div class="card p-6">
-            <h2 class="text-lg font-semibold mb-1 text-amber-300">Add AUS Public Holiday</h2>
-            <p class="text-xs text-zinc-400 mb-4">Added holidays will automatically highlight on the AUS Calendar.</p>
-            <form id="holiday-form" onsubmit="submitHoliday(event)" class="flex gap-2">
-              <input type="date" id="hol-date" required class="input-box">
-              <input type="text" id="hol-title" placeholder="Holiday Name" required class="input-box">
-              <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white px-4 rounded-lg text-sm font-medium">Add</button>
-            </form>
+          <div class="glass-card p-6">
+            <h2 class="text-base font-bold mb-1 text-blue-300">Website Lead Form & API Webhook</h2>
+            <p class="text-xs text-zinc-400 mb-2">Embed or share this link on your website/ads to auto-capture leads:</p>
+            <div class="bg-zinc-950 p-2.5 rounded-lg border border-white/10 font-mono text-xs text-emerald-400 select-all">
+              https://webnocks.work/crm/?form=lead
+            </div>
           </div>
         </div>
 
-        <div class="card p-6 overflow-x-auto">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-semibold">Team Access Control, Roles & Bank Details</h2>
-            <button onclick="loadManagementData()" class="bg-zinc-800 hover:bg-zinc-700 text-xs px-3 py-1.5 rounded-lg">↻ Refresh List</button>
-          </div>
+        <!-- टीम कंट्रोल -->
+        <div class="glass-card p-6 overflow-x-auto">
+          <h2 class="text-base font-bold text-white mb-4">Team Roles & Access Control</h2>
           <table class="w-full text-left text-sm">
-            <thead class="text-zinc-400 border-b border-zinc-800">
+            <thead class="text-zinc-400 text-xs uppercase border-b border-white/10">
               <tr>
                 <th class="pb-3">Name & Email</th>
-                <th class="pb-3">Role (Admin / Mgmt / Freelancer)</th>
-                <th class="pb-3">Login Status</th>
+                <th class="pb-3">Role</th>
+                <th class="pb-3">Status</th>
                 <th class="pb-3">UPI / Bank</th>
-                <th class="pb-3">Control Action</th>
+                <th class="pb-3">Action</th>
               </tr>
             </thead>
-            <tbody id="mgmt-table-body" class="divide-y divide-zinc-800"></tbody>
+            <tbody id="mgmt-table-body" class="divide-y divide-white/5"></tbody>
           </table>
+        </div>
+
+        <!-- सिस्टम ऑडिट लॉग -->
+        <div class="glass-card p-6 overflow-x-auto">
+          <h2 class="text-base font-bold text-white mb-4">System Audit Log (Who Changed What)</h2>
+          <div id="audit-logs-list" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- टाइमिंग एडिटर पॉप-अप -->
+  <!-- 360° लीड कम्युनिकेशन और एक्टिविटी ड्रॉअर (Modal) -->
+  <div id="lead-drawer-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-end z-50">
+    <div class="glass-card h-full w-full max-w-xl rounded-none md:rounded-l-2xl p-6 overflow-y-auto flex flex-col justify-between">
+      <div class="space-y-5">
+        <div class="flex justify-between items-start border-b border-white/10 pb-4">
+          <div>
+            <span id="drawer-lead-code" class="text-xs font-mono text-blue-400">LEAD-ID</span>
+            <h3 id="drawer-clinic-name" class="text-xl font-bold text-white">Clinic Name</h3>
+            <p id="drawer-contact-info" class="text-xs text-zinc-400 mt-0.5">Owner • Phone • Email</p>
+          </div>
+          <button onclick="closeLeadDrawer()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg text-xs">✕ Close</button>
+        </div>
+
+        <!-- 1-क्लिक कम्युनिकेशन बार (WhatsApp, Call, Email) -->
+        <div class="grid grid-cols-3 gap-2">
+          <a id="drawer-wa-btn" href="#" target="_blank" onclick="logQuickComm('WhatsApp')" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-center py-2.5 rounded-xl text-xs font-semibold">💬 WhatsApp</a>
+          <a id="drawer-call-btn" href="#" onclick="logQuickComm('Call')" class="bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-center py-2.5 rounded-xl text-xs font-semibold">📞 Click-to-Call</a>
+          <a id="drawer-mail-btn" href="#" onclick="logQuickComm('Email')" class="bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 text-center py-2.5 rounded-xl text-xs font-semibold">✉️ Send Email</a>
+        </div>
+
+        <!-- एक्टिविटी लॉग फॉर्म -->
+        <form onsubmit="submitLeadActivity(event)" class="bg-zinc-900/80 p-4 rounded-xl border border-white/10 space-y-3">
+          <div class="text-xs font-semibold text-zinc-300">Log Call, Meeting, Email or Note</div>
+          <div class="flex gap-2">
+            <select id="act-type" class="input-box max-w-[130px]">
+              <option value="Call">📞 Call</option>
+              <option value="WhatsApp">💬 WhatsApp</option>
+              <option value="Email">✉️ Email</option>
+              <option value="Meeting">🤝 Meeting</option>
+              <option value="Note">📝 Note</option>
+            </select>
+            <input type="text" id="act-summary" placeholder="What happened? Next steps..." required class="input-box">
+          </div>
+          <button type="submit" class="w-full btn-primary text-white text-xs font-semibold py-2 rounded-lg">Save Activity to Timeline</button>
+        </form>
+
+        <!-- एक्टिविटी टाइमलाइन -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Activity History</h4>
+          <div id="drawer-activity-list" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- टाइमिंग एडिटर मोडल -->
   <div id="time-edit-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
-    <div class="card p-6 w-full max-w-md space-y-4">
-      <h3 class="text-lg font-semibold">Edit Attendance Timing</h3>
+    <div class="glass-card p-6 w-full max-w-md space-y-4">
+      <h3 class="text-base font-bold text-white">Edit Attendance Timing</h3>
       <input type="hidden" id="edit-att-id">
       <div>
-        <label class="block text-xs text-zinc-400 mb-1">Check-In Time (Local)</label>
+        <label class="block text-xs text-zinc-400 mb-1">Check-In Time</label>
         <input type="datetime-local" id="edit-checkin" class="input-box">
       </div>
       <div>
-        <label class="block text-xs text-zinc-400 mb-1">Check-Out Time (Local)</label>
+        <label class="block text-xs text-zinc-400 mb-1">Check-Out Time</label>
         <input type="datetime-local" id="edit-checkout" class="input-box">
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeTimeModal()" class="bg-zinc-800 px-4 py-2 rounded-lg text-sm">Cancel</button>
-        <button onclick="saveEditedTiming()" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg text-sm font-medium">Save Timing</button>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeTimeModal()" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs">Cancel</button>
+        <button onclick="saveEditedTiming()" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- बल्क टेम्पलेट मोडल -->
+  <div id="bulk-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="glass-card p-6 w-full max-w-lg space-y-4">
+      <h3 class="text-base font-bold text-white">Quick WhatsApp & Email Pitch Templates</h3>
+      <textarea id="bulk-template-text" rows="5" class="input-box text-xs">Hi {{Name}}, this is from Webnocks Australia. We reviewed {{Clinic}} and noticed great potential to boost your local patient bookings. Can we share a quick 2-minute proposal?</textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('bulk-modal').classList.add('hidden')" class="bg-zinc-800 px-4 py-2 rounded-xl text-xs">Close</button>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('bulk-template-text').value); alert('Template Copied!')" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Copy Template</button>
       </div>
     </div>
   </div>
@@ -306,8 +609,50 @@
     let userProfile = null;
     let activeCheckInTime = null;
     let allLeadsCache = [];
+    let allProfilesCache = [];
     let holidaysCache = [];
+    let activeDrawerLead = null;
     let calCurrentDate = new Date();
+
+    // पब्लिक फॉर्म चेक (?form=lead)
+    if (new URLSearchParams(window.location.search).get('form') === 'lead') {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('public-form-section').classList.remove('hidden');
+    }
+
+    async function submitPublicWebLead(e) {
+      e.preventDefault();
+      const btn = document.getElementById('pub-btn');
+      btn.innerText = "Submitting...";
+      btn.disabled = true;
+
+      const code = 'WEB-' + Math.floor(1000 + Math.random() * 9000);
+      const { error } = await db.from('leads').insert([{
+        lead_code: code,
+        clinic_name: document.getElementById('pub-clinic').value.trim(),
+        owner_name: document.getElementById('pub-owner').value.trim(),
+        phone: document.getElementById('pub-phone').value.trim(),
+        owner_email: document.getElementById('pub-email').value.trim(),
+        website: document.getElementById('pub-web').value.trim().toLowerCase(),
+        source: 'Website Form',
+        stage: 'New'
+      }]);
+
+      if (error) {
+        alert("Submission notice: " + error.message);
+      } else {
+        document.getElementById('pub-msg').innerText = "Thank you! Your inquiry has been registered with Reference ID: " + code;
+        document.getElementById('pub-msg').classList.remove('hidden');
+        e.target.reset();
+      }
+      btn.innerText = "Submit Inquiry";
+      btn.disabled = false;
+    }
+
+    async function logAudit(action, details) {
+      if (!userProfile) return;
+      await db.from('audit_logs').insert([{ user_name: `${userProfile.full_name} (${userProfile.role})`, action, details }]);
+    }
 
     function toggleAuthMode(mode) {
       document.getElementById('auth-error').classList.add('hidden');
@@ -315,157 +660,100 @@
       if (mode === 'login') {
         document.getElementById('login-form').classList.remove('hidden');
         document.getElementById('signup-form').classList.add('hidden');
-        document.getElementById('show-login-btn').className = "bg-blue-600 text-white text-xs font-semibold py-2 rounded-md transition";
-        document.getElementById('show-signup-btn').className = "text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-md transition";
+        document.getElementById('show-login-btn').className = "bg-blue-600 text-white text-xs font-semibold py-2 rounded-lg transition";
+        document.getElementById('show-signup-btn').className = "text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-lg transition";
       } else {
         document.getElementById('login-form').classList.add('hidden');
         document.getElementById('signup-form').classList.remove('hidden');
-        document.getElementById('show-signup-btn').className = "bg-emerald-600 text-white text-xs font-semibold py-2 rounded-md transition";
-        document.getElementById('show-login-btn').className = "text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-md transition";
+        document.getElementById('show-signup-btn').className = "bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg transition";
+        document.getElementById('show-login-btn').className = "text-zinc-400 hover:text-white text-xs font-semibold py-2 rounded-lg transition";
       }
     }
 
-    // एडमिन इनवाइट ओटीपी जांचकर नया अकाउंट बनाना
     async function handleSignup(e) {
       e.preventDefault();
       const errBox = document.getElementById('auth-error');
       const succBox = document.getElementById('auth-success');
-      const btn = document.getElementById('signup-btn');
       errBox.classList.add('hidden');
       succBox.classList.add('hidden');
-      btn.innerText = "Verifying Admin OTP...";
-      btn.disabled = true;
 
-      try {
-        const enteredOTP = document.getElementById('signup-otp').value.trim();
-        const { data: setting } = await db.from('app_settings').select('value').eq('key', 'invite_code').single();
+      const enteredOTP = document.getElementById('signup-otp').value.trim();
+      const { data: setting } = await db.from('app_settings').select('value').eq('key', 'invite_code').single();
 
-        if (!setting || setting.value !== enteredOTP) {
-          errBox.innerText = "Invalid Admin Invite OTP! Please ask Admin for the valid code.";
-          errBox.classList.remove('hidden');
-          btn.innerText = "Verify OTP & Create Account";
-          btn.disabled = false;
-          return;
-        }
-
-        const fullName = document.getElementById('signup-name').value.trim();
-        const email = document.getElementById('signup-email').value.trim();
-        const password = document.getElementById('signup-password').value;
-
-        const { data, error } = await db.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName } }
-        });
-
-        if (error) {
-          errBox.innerText = "Sign-Up Error: " + error.message;
-          errBox.classList.remove('hidden');
-          btn.innerText = "Verify OTP & Create Account";
-          btn.disabled = false;
-          return;
-        }
-
-        // प्रोफाइल सुनिश्चित करना
-        if (data.user) {
-          await db.from('profiles').upsert([{
-            id: data.user.id,
-            full_name: fullName,
-            email: email,
-            role: 'freelancer',
-            is_approved: true
-          }]);
-        }
-
-        succBox.innerText = "Account created successfully! Please switch to Login tab and sign in.";
-        succBox.classList.remove('hidden');
-        document.getElementById('signup-form').reset();
-        btn.innerText = "Verify OTP & Create Account";
-        btn.disabled = false;
-      } catch (err) {
-        errBox.innerText = "System Error: " + err.message;
+      if (!setting || setting.value !== enteredOTP) {
+        errBox.innerText = "Invalid Admin Invite OTP! Ask Admin for the valid code.";
         errBox.classList.remove('hidden');
-        btn.innerText = "Verify OTP & Create Account";
-        btn.disabled = false;
+        return;
       }
-    }
 
-    setInterval(() => {
-      const ausTime = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Sydney', hour12: true });
-      document.getElementById('aus-clock').innerText = ausTime;
+      const fullName = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
 
-      if (activeCheckInTime) {
-        const diffMs = new Date() - new Date(activeCheckInTime);
-        const hrs = Math.floor(diffMs / 3600000);
-        const mins = Math.floor((diffMs % 3600000) / 60000);
-        const secs = Math.floor((diffMs % 60000) / 1000);
-        const formatted = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        const watchEl = document.getElementById('shift-watch');
-        watchEl.innerText = `${formatted} / 08:00:00`;
-        watchEl.className = hrs >= 8 ? "text-sm font-mono font-bold text-emerald-400" : "text-sm font-mono font-bold text-amber-400";
+      const { data, error } = await db.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+      if (error) {
+        errBox.innerText = "Sign-Up Error: " + error.message;
+        errBox.classList.remove('hidden');
+        return;
       }
-    }, 1000);
 
-    function autoCalcINR() {
-      const count = document.getElementById('salary-leads').value || 0;
-      document.getElementById('salary-amount').value = (count * 0.50).toFixed(2);
-    }
-
-    function switchTab(tabName, btnElement) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tabName).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-blue-600', 'text-white');
-        if (!btn.id.includes('mgmt')) btn.classList.add('bg-zinc-900', 'text-zinc-400');
-      });
-      btnElement.classList.remove('bg-zinc-900', 'text-zinc-400');
-      btnElement.classList.add('bg-blue-600', 'text-white');
+      if (data.user) {
+        await db.from('profiles').upsert([{ id: data.user.id, full_name: fullName, email, role: 'freelancer', is_approved: true }]);
+      }
+      succBox.innerText = "Account created! Switch to Member Login tab to sign in.";
+      succBox.classList.remove('hidden');
+      e.target.reset();
     }
 
     async function handleLogin(e) {
       e.preventDefault();
       const errBox = document.getElementById('auth-error');
-      const btn = document.getElementById('login-btn');
       errBox.classList.add('hidden');
-      btn.innerText = "Checking credentials...";
-      btn.disabled = true;
-
-      try {
-        const email = document.getElementById('login-email').value.trim();
-        const password = document.getElementById('login-password').value;
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        
-        if (error) {
-          errBox.innerText = "Login Error: " + error.message;
-          errBox.classList.remove('hidden');
-          btn.innerText = "Login to Workspace";
-          btn.disabled = false;
-          return;
-        }
-
-        const { data: profile } = await db.from('profiles').select('*').eq('id', data.user.id).single();
-        
-        if (!profile || profile.is_approved !== true) {
-          await db.auth.signOut();
-          errBox.innerText = "Access Denied: Your ID has been blocked by Admin.";
-          errBox.classList.remove('hidden');
-          btn.innerText = "Login to Workspace";
-          btn.disabled = false;
-          return;
-        }
-
-        initApp(data.user, profile);
-      } catch (err) {
-        errBox.innerText = "System Error: " + err.message;
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      
+      if (error) {
+        errBox.innerText = "Login Error: " + error.message;
         errBox.classList.remove('hidden');
-        btn.innerText = "Login to Workspace";
-        btn.disabled = false;
+        return;
       }
+
+      const { data: profile } = await db.from('profiles').select('*').eq('id', data.user.id).single();
+      if (!profile || profile.is_approved !== true) {
+        await db.auth.signOut();
+        errBox.innerText = "Access Denied: Your ID is blocked by Admin.";
+        errBox.classList.remove('hidden');
+        return;
+      }
+      initApp(data.user, profile);
     }
 
     async function logout() {
       await db.auth.signOut();
       location.reload();
+    }
+
+    setInterval(() => {
+      document.getElementById('aus-clock').innerText = new Date().toLocaleTimeString('en-AU', { timeZone: 'Australia/Sydney', hour12: true });
+      if (activeCheckInTime) {
+        const diffMs = new Date() - new Date(activeCheckInTime);
+        const hrs = Math.floor(diffMs / 3600000);
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+        const secs = Math.floor((diffMs % 60000) / 1000);
+        document.getElementById('shift-watch').innerText = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} / 08:00:00`;
+      }
+    }, 1000);
+
+    function switchTab(tabName, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('btn-primary', 'text-white', 'shadow');
+        if (!btn.id.includes('mgmt')) btn.classList.add('bg-zinc-900/80', 'text-zinc-400');
+      });
+      btnElement.classList.remove('bg-zinc-900/80', 'text-zinc-400');
+      btnElement.classList.add('btn-primary', 'text-white', 'shadow');
     }
 
     async function initApp(user, profile) {
@@ -479,72 +767,474 @@
       if (profile.role === 'admin' || profile.role === 'management') {
         document.getElementById('mgmt-tab-btn').classList.remove('hidden');
         loadInviteOTP();
+        loadAuditLogs();
       }
       if (profile.role === 'admin') {
         document.getElementById('admin-salary-box').classList.remove('hidden');
       }
 
+      await loadManagementData();
       await checkTodayShiftStatus();
-      loadLeads();
-      loadAttendance();
+      await loadLeads();
+      await loadFollowupTasks();
+      await loadCatalogAndQuotes();
       await loadHolidays();
+      loadAttendance();
       loadSalaries();
-      loadManagementData();
+      loadTickets();
     }
 
-    async function loadInviteOTP() {
-      const { data } = await db.from('app_settings').select('value').eq('key', 'invite_code').single();
-      if (data) document.getElementById('admin-invite-otp').value = data.value;
-    }
-
-    function generateRandomOTP() {
-      const randomCode = 'WN-' + Math.floor(100000 + Math.random() * 900000);
-      document.getElementById('admin-invite-otp').value = randomCode;
-    }
-
-    async function updateInviteOTP(e) {
+    // लीड सबमिशन और ऑटो-असाइनमेंट (Auto-Assign + Automation)
+    async function submitLead(e) {
       e.preventDefault();
-      const newCode = document.getElementById('admin-invite-otp').value.trim();
-      await db.from('app_settings').upsert([{ key: 'invite_code', value: newCode }]);
-      alert(`New Invite OTP "${newCode}" saved! Share this with new members.`);
+      let assigneeId = document.getElementById('lead-assignee').value;
+      if (assigneeId === 'AUTO') {
+        const agents = allProfilesCache.filter(p => p.is_approved && p.role === 'freelancer');
+        if (agents.length > 0) {
+          assigneeId = agents[allLeadsCache.length % agents.length].id;
+        } else {
+          assigneeId = currentUser.id;
+        }
+      }
+
+      const stage = document.getElementById('lead-stage').value;
+      const code = document.getElementById('lead-code').value.trim();
+      const clinic = document.getElementById('clinic-name').value.trim();
+
+      const { data: inserted, error } = await db.from('leads').insert([{
+        lead_code: code,
+        clinic_name: clinic,
+        owner_name: document.getElementById('owner-name').value.trim(),
+        phone: document.getElementById('lead-phone').value.trim(),
+        owner_email: document.getElementById('owner-email').value.trim(),
+        website: document.getElementById('website').value.trim().toLowerCase(),
+        source: document.getElementById('lead-source').value,
+        stage: stage,
+        deal_value: document.getElementById('lead-value').value || 0,
+        expected_close: document.getElementById('lead-close-date').value || null,
+        tags: document.getElementById('lead-tags').value.trim(),
+        assigned_to: assigneeId,
+        submitted_by: currentUser.id
+      }]).select().single();
+
+      if (error) return alert("Duplicate Blocked: " + error.message);
+
+      // ऑटोमेशन: लीड आते ही पहला फॉलो-अप टास्क अपने आप बनाना
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      await db.from('followups').insert([{
+        lead_id: inserted.id,
+        assigned_to: assigneeId,
+        task_title: `Initial Call & Welcome Intro for ${clinic}`,
+        due_date: tomorrow
+      }]);
+
+      await logAudit("Created Lead", `${code} - ${clinic}`);
+      e.target.reset();
+      await loadLeads();
+      await loadFollowupTasks();
     }
 
+    async function loadLeads() {
+      const { data } = await db.from('leads').select('*, owner:assigned_to(full_name)').order('created_at', { ascending: false });
+      allLeadsCache = data || [];
+      
+      // ड्रॉपडाउन अपडेट करना
+      const optionsHtml = allLeadsCache.map(l => `<option value="${l.id}">${l.lead_code} - ${l.clinic_name}</option>`).join('');
+      document.getElementById('task-lead-select').innerHTML = optionsHtml;
+      document.getElementById('quote-lead-select').innerHTML = optionsHtml;
+
+      renderLeadsTable();
+      updateAnalyticsDashboard();
+    }
+
+    function renderLeadsTable() {
+      const search = document.getElementById('filter-search').value.toLowerCase();
+      const stageF = document.getElementById('filter-stage').value;
+      const sourceF = document.getElementById('filter-source').value;
+      const auditF = document.getElementById('filter-audit').value;
+      const canManage = userProfile.role === 'admin' || userProfile.role === 'management';
+
+      const filtered = allLeadsCache.filter(l => {
+        const matchSearch = !search || `${l.lead_code} ${l.clinic_name} ${l.owner_name} ${l.phone} ${l.tags}`.toLowerCase().includes(search);
+        const matchStage = stageF === 'ALL' || l.stage === stageF;
+        const matchSource = sourceF === 'ALL' || l.source === sourceF;
+        const matchAudit = auditF === 'ALL' || l.audit_status === auditF;
+        return matchSearch && matchStage && matchSource && matchAudit;
+      });
+
+      document.getElementById('leads-table-body').innerHTML = filtered.map(l => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="py-3">
+            <div class="font-mono text-xs text-blue-400 font-semibold">${l.lead_code}</div>
+            <div class="font-medium text-white">${l.clinic_name}</div>
+            ${l.tags ? `<span class="text-[10px] bg-zinc-800 text-zinc-300 px-1.5 py-0.5 rounded">${l.tags}</span>` : ''}
+          </td>
+          <td class="py-3 text-xs">
+            <div>${l.owner_name || '-'}</div>
+            <div class="text-zinc-400">${l.phone || l.owner_email || ''}</div>
+            <span class="text-[10px] text-indigo-300 bg-indigo-950/60 px-1.5 py-0.5 rounded">${l.source || 'Manual'}</span>
+          </td>
+          <td class="py-3">
+            <select onchange="updateLeadStage(${l.id}, this.value, '${l.clinic_name}')" class="bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-xs">
+              ${['New','Contacted','Interested','Proposal','Won','Lost'].map(st => `<option value="${st}" ${l.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-3 font-mono text-xs text-amber-400">$${l.deal_value || 0}</td>
+          <td class="py-3 text-xs text-zinc-300">${l.owner?.full_name || 'Unassigned'}</td>
+          <td class="py-3">
+            <span class="px-2 py-0.5 rounded text-[11px] ${l.audit_status === 'approved' ? 'bg-emerald-950 text-emerald-400' : l.audit_status === 'rejected' ? 'bg-red-950 text-red-400' : 'bg-amber-950 text-amber-400'}">${l.audit_status}</span>
+            ${canManage ? `
+              <div class="mt-1 flex gap-1">
+                <button onclick="auditLead(${l.id}, 'approved')" class="text-[10px] bg-emerald-700 px-1.5 py-0.5 rounded">✓</button>
+                <button onclick="auditLead(${l.id}, 'rejected')" class="text-[10px] bg-red-700 px-1.5 py-0.5 rounded">✕</button>
+              </div>
+            ` : ''}
+          </td>
+          <td class="py-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="openLeadDrawer(${l.id})" class="bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/40 text-blue-300 text-xs px-2.5 py-1 rounded-lg font-medium">Open 360°</button>
+              ${(canManage || l.submitted_by === currentUser.id) ? `<button onclick="eraseLead(${l.id}, '${l.lead_code}')" class="bg-red-950/60 hover:bg-red-800 border border-red-700/50 text-red-300 text-xs px-2 py-1 rounded-lg" title="Erase Lead">🗑️</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // स्टेज बदलने पर ऑटोमेशन (Stage Change Automation)
+    async function updateLeadStage(id, newStage, clinicName) {
+      await db.from('leads').update({ stage: newStage }).eq('id', id);
+      if (newStage === 'Proposal') {
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        await db.from('followups').insert([{
+          lead_id: id,
+          assigned_to: currentUser.id,
+          task_title: `Send & Follow-up Proposal for ${clinicName}`,
+          due_date: tomorrow
+        }]);
+      }
+      await logAudit("Stage Changed", `${clinicName} moved to ${newStage}`);
+      loadLeads();
+      loadFollowupTasks();
+    }
+
+    async function auditLead(id, status) {
+      await db.from('leads').update({ audit_status: status }).eq('id', id);
+      await logAudit("Lead Audit", `Lead #${id} marked ${status}`);
+      loadLeads();
+    }
+
+    async function eraseLead(id, code) {
+      if (!confirm(`Are you sure you want to permanently erase Lead ${code}?`)) return;
+      await db.from('leads').delete().eq('id', id);
+      await logAudit("Erased Lead", `Deleted Lead ${code}`);
+      loadLeads();
+    }
+
+    // 360° कम्युनिकेशन ड्रॉअर
+    async function openLeadDrawer(leadId) {
+      activeDrawerLead = allLeadsCache.find(l => l.id === leadId);
+      if (!activeDrawerLead) return;
+
+      document.getElementById('drawer-lead-code').innerText = `${activeDrawerLead.lead_code} • ${activeDrawerLead.stage}`;
+      document.getElementById('drawer-clinic-name').innerText = activeDrawerLead.clinic_name;
+      document.getElementById('drawer-contact-info').innerText = `${activeDrawerLead.owner_name || 'Contact'} • ${activeDrawerLead.phone || 'No Phone'} • ${activeDrawerLead.owner_email || ''}`;
+
+      const cleanPhone = (activeDrawerLead.phone || '').replace(/[^0-9]/g, '');
+      const msg = encodeURIComponent(`Hi ${activeDrawerLead.owner_name || ''}, greetings from Webnocks! Regarding ${activeDrawerLead.clinic_name}...`);
+      document.getElementById('drawer-wa-btn').href = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://web.whatsapp.com/`;
+      document.getElementById('drawer-call-btn').href = activeDrawerLead.phone ? `tel:${activeDrawerLead.phone}` : '#';
+      document.getElementById('drawer-mail-btn').href = activeDrawerLead.owner_email ? `mailto:${activeDrawerLead.owner_email}?subject=Proposal for ${activeDrawerLead.clinic_name}` : '#';
+
+      document.getElementById('lead-drawer-modal').classList.remove('hidden');
+      document.getElementById('lead-drawer-modal').classList.add('flex');
+      loadLeadActivities(leadId);
+    }
+
+    function closeLeadDrawer() {
+      document.getElementById('lead-drawer-modal').classList.add('hidden');
+      document.getElementById('lead-drawer-modal').classList.remove('flex');
+    }
+
+    async function logQuickComm(type) {
+      if (!activeDrawerLead) return;
+      await db.from('lead_activities').insert([{
+        lead_id: activeDrawerLead.id,
+        user_id: currentUser.id,
+        activity_type: type,
+        summary: `Initiated outbound ${type} with ${activeDrawerLead.clinic_name}`
+      }]);
+      loadLeadActivities(activeDrawerLead.id);
+    }
+
+    async function submitLeadActivity(e) {
+      e.preventDefault();
+      if (!activeDrawerLead) return;
+      await db.from('lead_activities').insert([{
+        lead_id: activeDrawerLead.id,
+        user_id: currentUser.id,
+        activity_type: document.getElementById('act-type').value,
+        summary: document.getElementById('act-summary').value.trim()
+      }]);
+      document.getElementById('act-summary').value = '';
+      loadLeadActivities(activeDrawerLead.id);
+    }
+
+    async function loadLeadActivities(leadId) {
+      const { data } = await db.from('lead_activities').select('*, profiles(full_name)').eq('lead_id', leadId).order('created_at', { ascending: false });
+      document.getElementById('drawer-activity-list').innerHTML = (data || []).map(a => `
+        <div class="bg-zinc-900/90 p-3 rounded-xl border border-white/5">
+          <div class="flex justify-between text-[11px] text-zinc-400 mb-1">
+            <span class="font-semibold text-blue-400">${a.activity_type} • ${a.profiles?.full_name || 'Member'}</span>
+            <span>${new Date(a.created_at).toLocaleString()}</span>
+          </div>
+          <div class="text-zinc-200">${a.summary}</div>
+        </div>
+      `).join('') || '<p class="text-zinc-500">No activity logged yet.</p>';
+    }
+
+    // फॉलो-अप टास्क और ओवरड्यू अलर्ट
+    async function submitFollowupTask(e) {
+      e.preventDefault();
+      await db.from('followups').insert([{
+        lead_id: document.getElementById('task-lead-select').value,
+        assigned_to: currentUser.id,
+        task_title: document.getElementById('task-title').value.trim(),
+        due_date: document.getElementById('task-due-date').value
+      }]);
+      e.target.reset();
+      loadFollowupTasks();
+    }
+
+    async function loadFollowupTasks() {
+      const { data } = await db.from('followups').select('*, leads(lead_code, clinic_name)').order('due_date', { ascending: true });
+      const today = new Date().toISOString().split('T')[0];
+      const pending = (data || []).filter(t => !t.is_done);
+      const overdueCount = pending.filter(t => t.due_date < today).length;
+
+      document.getElementById('kpi-pending-tasks').innerText = pending.length;
+      const badge = document.getElementById('overdue-badge');
+      if (overdueCount > 0) {
+        badge.innerText = overdueCount + ' Overdue';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('tasks-list').innerHTML = (data || []).map(t => {
+        const isOverdue = !t.is_done && t.due_date < today;
+        return `
+          <div class="flex flex-wrap justify-between items-center gap-3 p-3.5 rounded-xl border ${isOverdue ? 'bg-red-950/30 border-red-500/50' : 'bg-zinc-900/80 border-white/5'}">
+            <div>
+              <div class="font-semibold ${t.is_done ? 'line-through text-zinc-500' : 'text-white'}">${t.task_title}</div>
+              <div class="text-xs text-zinc-400">Client: ${t.leads?.clinic_name || '-'} • Due: <span class="${isOverdue ? 'text-red-400 font-bold' : ''}">${t.due_date} ${isOverdue ? '(OVERDUE!)' : ''}</span></div>
+            </div>
+            <button onclick="toggleTaskDone(${t.id}, ${!t.is_done})" class="text-xs px-3 py-1.5 rounded-lg font-medium ${t.is_done ? 'bg-zinc-800 text-zinc-400' : 'bg-emerald-600 text-white'}">
+              ${t.is_done ? '✓ Completed' : 'Mark Done'}
+            </button>
+          </div>
+        `;
+      }).join('') || '<p class="text-zinc-500 text-xs">No follow-up tasks scheduled.</p>';
+    }
+
+    async function toggleTaskDone(id, status) {
+      await db.from('followups').update({ is_done: status }).eq('id', id);
+      loadFollowupTasks();
+    }
+
+    // कैटलॉग और कोट्स
+    async function submitCatalogItem(e) {
+      e.preventDefault();
+      await db.from('catalog_items').insert([{
+        name: document.getElementById('cat-name').value.trim(),
+        price: document.getElementById('cat-price').value
+      }]);
+      e.target.reset();
+      loadCatalogAndQuotes();
+    }
+
+    async function submitQuote(e) {
+      e.preventDefault();
+      const qNum = 'QT-' + Math.floor(10000 + Math.random() * 90000);
+      await db.from('quotes').insert([{
+        lead_id: document.getElementById('quote-lead-select').value,
+        quote_number: qNum,
+        items_summary: document.getElementById('quote-items').value.trim(),
+        total_amount: document.getElementById('quote-amount').value,
+        created_by: currentUser.id
+      }]);
+      await logAudit("Created Quote", `${qNum}`);
+      e.target.reset();
+      loadCatalogAndQuotes();
+    }
+
+    async function loadCatalogAndQuotes() {
+      const { data: cat } = await db.from('catalog_items').select('*');
+      document.getElementById('catalog-list').innerHTML = (cat || []).map(c => `
+        <div class="flex justify-between bg-zinc-900 p-2.5 rounded-lg border border-white/5">
+          <span class="font-medium text-zinc-200">${c.name}</span>
+          <span class="font-mono text-emerald-400 font-semibold">$${c.price} AUD</span>
+        </div>
+      `).join('');
+
+      const { data: qts } = await db.from('quotes').select('*, leads(clinic_name)').order('created_at', { ascending: false });
+      document.getElementById('quotes-table-body').innerHTML = (qts || []).map(q => `
+        <tr>
+          <td class="py-3 font-mono text-xs text-blue-400">${q.quote_number}</td>
+          <td class="py-3 font-medium">${q.leads?.clinic_name || '-'}</td>
+          <td class="py-3 text-xs text-zinc-300">${q.items_summary}</td>
+          <td class="py-3 font-mono font-bold text-emerald-400">$${q.total_amount}</td>
+          <td class="py-3"><button onclick="window.print()" class="text-xs bg-zinc-800 px-2.5 py-1 rounded">🖨️ Print / PDF</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // रिपोर्टिंग और एनालिटिक्स
+    function updateAnalyticsDashboard() {
+      const total = allLeadsCache.length;
+      const approved = allLeadsCache.filter(l => l.audit_status === 'approved').length;
+      const won = allLeadsCache.filter(l => l.stage === 'Won').length;
+      const convRate = total ? ((won / total) * 100).toFixed(1) : 0;
+      const pipeVal = allLeadsCache.reduce((sum, l) => sum + Number(l.deal_value || 0), 0);
+
+      document.getElementById('kpi-total-leads').innerText = total;
+      document.getElementById('kpi-approved-leads').innerText = `${approved} Approved for Payout`;
+      document.getElementById('kpi-conv-rate').innerText = `${convRate}%`;
+      document.getElementById('kpi-won-count').innerText = `${won} Deals Closed Won`;
+      document.getElementById('kpi-pipeline-val').innerText = `$${pipeVal.toLocaleString()}`;
+
+      // Source ROI
+      const sources = {};
+      allLeadsCache.forEach(l => {
+        const s = l.source || 'Manual';
+        if (!sources[s]) sources[s] = { count: 0, won: 0, val: 0 };
+        sources[s].count++;
+        if (l.stage === 'Won') sources[s].won++;
+        sources[s].val += Number(l.deal_value || 0);
+      });
+      document.getElementById('source-roi-list').innerHTML = Object.entries(sources).map(([k, v]) => `
+        <div class="flex justify-between items-center bg-zinc-900/90 p-3 rounded-xl border border-white/5">
+          <div><span class="font-semibold text-white">${k}</span> <span class="text-zinc-400">(${v.count} Leads)</span></div>
+          <div class="text-right"><span class="text-emerald-400 font-semibold">${v.won} Won</span> • <span class="text-amber-400 font-mono">$${v.val}</span></div>
+        </div>
+      `).join('') || '<p class="text-zinc-500">No source data yet.</p>';
+
+      // Team Performance
+      const teamStats = {};
+      allLeadsCache.forEach(l => {
+        const name = l.owner?.full_name || 'Unassigned';
+        if (!teamStats[name]) teamStats[name] = { leads: 0, won: 0 };
+        teamStats[name].leads++;
+        if (l.stage === 'Won') teamStats[name].won++;
+      });
+      document.getElementById('team-perf-list').innerHTML = Object.entries(teamStats).map(([name, st]) => `
+        <div class="flex justify-between items-center bg-zinc-900/90 p-3 rounded-xl border border-white/5">
+          <span class="font-semibold text-white">${name}</span>
+          <span><span class="text-blue-400 font-semibold">${st.leads} Leads</span> • <span class="text-emerald-400 font-semibold">${st.won} Won</span></span>
+        </div>
+      `).join('');
+    }
+
+    // CSV Export & Import
+    function exportApprovedLeadsCSV() {
+      if (!allLeadsCache.length) return alert("No leads to export.");
+      const headers = ["Lead-ID", "Clinic Name", "Owner", "Phone", "Email", "Website", "Source", "Stage", "Deal Value", "Audit Status"];
+      const rows = allLeadsCache.map(l => [l.lead_code, l.clinic_name, l.owner_name, l.phone, l.owner_email, l.website, l.source, l.stage, l.deal_value, l.audit_status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(","));
+      const link = document.createElement("a");
+      link.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n"));
+      link.download = `Webnocks_CRM_Leads_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+    }
+
+    async function importLeadsCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const lines = text.split('\n').slice(1).filter(r => r.trim());
+      let added = 0;
+      for (const line of lines) {
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        if (cols[0] && cols[1] && cols[5]) {
+          const { error } = await db.from('leads').insert([{
+            lead_code: cols[0], clinic_name: cols[1], owner_name: cols[2] || '', phone: cols[3] || '',
+            owner_email: cols[4] || '', website: cols[5].toLowerCase(), source: 'CSV Import', submitted_by: currentUser.id
+          }]);
+          if (!error) added++;
+        }
+      }
+      alert(`Imported ${added} unique leads successfully!`);
+      loadLeads();
+    }
+
+    // टिकट और इरेज़ सिस्टम
+    async function submitTicket(e) {
+      e.preventDefault();
+      await db.from('tickets').insert([{
+        user_id: currentUser.id,
+        subject: document.getElementById('ticket-subject').value.trim(),
+        description: document.getElementById('ticket-desc').value.trim()
+      }]);
+      e.target.reset();
+      loadTickets();
+    }
+
+    async function loadTickets() {
+      const { data } = await db.from('tickets').select('*, profiles(full_name)').order('created_at', { ascending: false });
+      const canManage = userProfile.role === 'admin' || userProfile.role === 'management';
+      document.getElementById('tickets-table-body').innerHTML = (data || []).map(t => `
+        <tr>
+          <td class="py-3 font-medium">${t.profiles?.full_name || 'Member'}</td>
+          <td class="py-3 text-blue-300 font-semibold">${t.subject}</td>
+          <td class="py-3 text-xs text-zinc-300">${t.description}</td>
+          <td class="py-3"><span class="px-2 py-0.5 rounded text-xs ${t.status === 'resolved' ? 'bg-emerald-950 text-emerald-400' : 'bg-amber-950 text-amber-400'}">${t.status}</span></td>
+          <td class="py-3 flex gap-1.5">
+            ${canManage && t.status !== 'resolved' ? `<button onclick="resolveTicket(${t.id})" class="text-xs bg-emerald-700 px-2.5 py-1 rounded-lg">Resolve</button>` : ''}
+            ${(canManage || t.user_id === currentUser.id) ? `<button onclick="eraseTicket(${t.id})" class="text-xs bg-red-800 hover:bg-red-700 px-2.5 py-1 rounded-lg">🗑️ Erase</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function resolveTicket(id) {
+      await db.from('tickets').update({ status: 'resolved' }).eq('id', id);
+      loadTickets();
+    }
+
+    async function eraseTicket(id) {
+      await db.from('tickets').delete().eq('id', id);
+      await logAudit("Erased Ticket", `Deleted Ticket #${id}`);
+      loadTickets();
+    }
+
+    // अटेंडेंस, कैलेंडर और टाइमिंग एडिटर
     async function checkTodayShiftStatus() {
       const today = new Date().toISOString().split('T')[0];
       const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
       const btn = document.getElementById('checkin-btn');
       const watchEl = document.getElementById('shift-watch');
-
       if (!existing) {
         activeCheckInTime = null;
-        btn.innerText = "Check-In (Start 8h)";
-        btn.className = "bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg";
+        btn.innerText = "Check-In";
         watchEl.innerText = "Not Checked-In";
       } else if (!existing.check_out) {
         activeCheckInTime = existing.check_in;
-        btn.innerText = "Check-Out (End Shift)";
-        btn.className = "bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-lg";
+        btn.innerText = "Check-Out";
+        btn.className = "bg-red-600 hover:bg-red-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl";
       } else {
         activeCheckInTime = null;
-        btn.innerText = "Shift Completed";
-        btn.className = "bg-zinc-700 text-zinc-300 text-sm font-medium px-4 py-2 rounded-lg";
+        btn.innerText = "Shift Done";
+        btn.className = "bg-zinc-700 text-zinc-300 text-xs font-semibold px-3.5 py-2 rounded-xl";
         watchEl.innerText = `Done (${existing.total_hours} hrs)`;
-        watchEl.className = "text-sm font-mono font-bold text-emerald-400";
       }
     }
 
     async function handleAttendance() {
       const today = new Date().toISOString().split('T')[0];
       const { data: existing } = await db.from('attendance').select('*').eq('user_id', currentUser.id).eq('work_date', today).single();
-
       if (!existing) {
         await db.from('attendance').insert([{ user_id: currentUser.id, work_date: today, check_in: new Date().toISOString() }]);
       } else if (!existing.check_out) {
         const diffHrs = ((new Date() - new Date(existing.check_in)) / 36e5).toFixed(2);
         await db.from('attendance').update({ check_out: new Date().toISOString(), total_hours: diffHrs }).eq('id', existing.id);
-      } else {
-        alert('Today’s shift is already completed. Contact Admin/Management if timing edit is needed.');
-        return;
       }
       await checkTodayShiftStatus();
       loadAttendance();
@@ -553,106 +1243,65 @@
     async function loadAttendance() {
       const { data } = await db.from('attendance').select('*, profiles(full_name)').order('work_date', { ascending: false }).limit(30);
       const canEdit = userProfile.role === 'admin' || userProfile.role === 'management';
-
-      document.getElementById('attendance-table-body').innerHTML = (data || []).map(a => {
-        const inStr = a.check_in ? new Date(a.check_in).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '-';
-        const outStr = a.check_out ? new Date(a.check_out).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Active';
-        return `
-          <tr>
-            <td class="py-3 font-mono text-xs">${a.work_date}</td>
-            <td class="py-3 font-medium">${a.profiles?.full_name || 'Member'}</td>
-            <td class="py-3 text-xs text-zinc-300">${inStr}</td>
-            <td class="py-3 text-xs text-zinc-300">${outStr}</td>
-            <td class="py-3 font-semibold text-emerald-400">${a.total_hours || 'Running'} hrs</td>
-            <td class="py-3">
-              ${canEdit ? `<button onclick="openTimeModal(${a.id}, '${a.check_in || ''}', '${a.check_out || ''}')" class="text-xs bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-2.5 py-1 rounded">Edit Time</button>` : '-'}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      document.getElementById('attendance-table-body').innerHTML = (data || []).map(a => `
+        <tr>
+          <td class="py-3 font-mono text-xs">${a.work_date}</td>
+          <td class="py-3 font-medium">${a.profiles?.full_name || '-'}</td>
+          <td class="py-3 text-xs text-zinc-300">${a.check_in ? new Date(a.check_in).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '-'} / ${a.check_out ? new Date(a.check_out).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'Active'}</td>
+          <td class="py-3 font-semibold text-emerald-400">${a.total_hours || 'Running'} hrs</td>
+          <td class="py-3">${canEdit ? `<button onclick="openTimeModal(${a.id}, '${a.check_in || ''}', '${a.check_out || ''}')" class="text-xs bg-zinc-800 px-2.5 py-1 rounded-lg">Edit Time</button>` : '-'}</td>
+        </tr>
+      `).join('');
     }
 
-    function openTimeModal(id, checkInIso, checkOutIso) {
+    function openTimeModal(id, inIso, outIso) {
       document.getElementById('edit-att-id').value = id;
-      const toLocalInput = (iso) => {
-        if (!iso) return '';
-        const d = new Date(iso);
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-        return d.toISOString().slice(0, 16);
-      };
-      document.getElementById('edit-checkin').value = toLocalInput(checkInIso);
-      document.getElementById('edit-checkout').value = toLocalInput(checkOutIso);
+      const fmt = (iso) => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+      document.getElementById('edit-checkin').value = fmt(inIso);
+      document.getElementById('edit-checkout').value = fmt(outIso);
       document.getElementById('time-edit-modal').classList.remove('hidden');
       document.getElementById('time-edit-modal').classList.add('flex');
     }
 
-    function closeTimeModal() {
-      document.getElementById('time-edit-modal').classList.add('hidden');
-      document.getElementById('time-edit-modal').classList.remove('flex');
-    }
+    function closeTimeModal() { document.getElementById('time-edit-modal').classList.add('hidden'); }
 
     async function saveEditedTiming() {
       const id = document.getElementById('edit-att-id').value;
-      const inVal = document.getElementById('edit-checkin').value;
+      const inD = new Date(document.getElementById('edit-checkin').value);
       const outVal = document.getElementById('edit-checkout').value;
-      if (!inVal) return alert("Check-In time is required.");
-
-      const inDate = new Date(inVal);
-      const outDate = outVal ? new Date(outVal) : null;
-      const totalHrs = outDate ? ((outDate - inDate) / 36e5).toFixed(2) : null;
-
-      await db.from('attendance').update({
-        check_in: inDate.toISOString(),
-        check_out: outDate ? outDate.toISOString() : null,
-        total_hours: totalHrs
-      }).eq('id', id);
-
+      const outD = outVal ? new Date(outVal) : null;
+      const hrs = outD ? ((outD - inD) / 36e5).toFixed(2) : null;
+      await db.from('attendance').update({ check_in: inD.toISOString(), check_out: outD ? outD.toISOString() : null, total_hours: hrs }).eq('id', id);
+      await logAudit("Edited Attendance", `Updated log #${id}`);
       closeTimeModal();
-      await checkTodayShiftStatus();
       loadAttendance();
     }
 
-    function changeCalMonth(offset) {
-      calCurrentDate.setMonth(calCurrentDate.getMonth() + offset);
-      renderAUSCalendar();
-    }
+    function changeCalMonth(offset) { calCurrentDate.setMonth(calCurrentDate.getMonth() + offset); renderAUSCalendar(); }
 
     function renderAUSCalendar() {
-      const year = calCurrentDate.getFullYear();
-      const month = calCurrentDate.getMonth();
+      const year = calCurrentDate.getFullYear(), month = calCurrentDate.getMonth();
       document.getElementById('cal-month-label').innerText = calCurrentDate.toLocaleString('en-US', { month: 'short', year: 'numeric' });
-
       const firstDay = new Date(year, month, 1).getDay();
       const startOffset = firstDay === 0 ? 6 : firstDay - 1;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const holidayDates = holidaysCache.map(h => h.holiday_date);
+      const todayStr = new Date().toISOString().split('T')[0];
 
       let html = '';
       for (let i = 0; i < startOffset; i++) html += `<div></div>`;
-
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const dayOfWeek = new Date(year, month, d).getDay();
-        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        const isHoliday = holidayDates.includes(dateStr);
-
-        let cls = "py-1.5 rounded bg-zinc-900 text-zinc-200";
-        if (isHoliday) cls = "py-1.5 rounded bg-amber-900/70 border border-amber-500 text-amber-200 font-bold";
-        else if (isWeekend) cls = "py-1.5 rounded bg-red-950/60 border border-red-900/60 text-red-300";
-
-        html += `<div class="${cls}" title="${isHoliday ? 'AUS Public Holiday' : isWeekend ? 'Weekly Off' : 'Working Day'}">${d}</div>`;
+        const dow = new Date(year, month, d).getDay();
+        const isWknd = dow === 0 || dow === 6;
+        const isHol = holidayDates.includes(dateStr);
+        let cls = "py-1.5 rounded-lg bg-zinc-900 text-zinc-200";
+        if (isHol) cls = "py-1.5 rounded-lg bg-amber-900/80 border border-amber-400 text-amber-200 font-bold";
+        else if (isWknd) cls = "py-1.5 rounded-lg bg-red-950/60 border border-red-900/50 text-red-300";
+        if (dateStr === todayStr) cls += " ring-2 ring-blue-500";
+        html += `<div class="${cls}">${d}</div>`;
       }
       document.getElementById('aus-calendar-grid').innerHTML = html;
-    }
-
-    async function submitHoliday(e) {
-      e.preventDefault();
-      await db.from('holidays').insert([{
-        holiday_date: document.getElementById('hol-date').value,
-        title: document.getElementById('hol-title').value
-      }]);
-      document.getElementById('holiday-form').reset();
-      await loadHolidays();
     }
 
     async function loadHolidays() {
@@ -660,148 +1309,74 @@
       holidaysCache = data || [];
       renderAUSCalendar();
       document.getElementById('holiday-list').innerHTML = holidaysCache.map(h => `
-        <div class="flex justify-between bg-zinc-900 px-2.5 py-1.5 rounded">
-          <span class="text-amber-300">${h.title}</span>
+        <div class="flex justify-between bg-zinc-900 px-2.5 py-1.5 rounded-lg">
+          <span class="text-amber-300 font-medium">${h.title}</span>
           <span class="text-zinc-400 font-mono">${h.holiday_date}</span>
         </div>
-      `).join('') || '<p class="text-zinc-500">No custom holidays added yet.</p>';
-    }
-
-    async function submitLead(e) {
-      e.preventDefault();
-      const payload = {
-        lead_code: document.getElementById('lead-code').value.trim(),
-        clinic_name: document.getElementById('clinic-name').value.trim(),
-        website: document.getElementById('website').value.trim().toLowerCase(),
-        owner_name: document.getElementById('owner-name').value.trim(),
-        owner_email: document.getElementById('owner-email').value.trim(),
-        general_email: document.getElementById('general-email').value.trim(),
-        submitted_by: currentUser.id
-      };
-      const { error } = await db.from('leads').insert([payload]);
-      if (error) alert('Duplicate Entry Blocked: ' + error.message);
-      else { document.getElementById('lead-form').reset(); loadLeads(); }
-    }
-
-    async function loadLeads() {
-      const { data } = await db.from('leads').select('*, profiles:submitted_by(full_name)').order('created_at', { ascending: false });
-      allLeadsCache = data || [];
-      const approvedCount = allLeadsCache.filter(l => l.audit_status === 'approved').length;
-      document.getElementById('lead-stats').innerText = `Total: ${allLeadsCache.length} | Approved: ${approvedCount}`;
-
-      const canAudit = userProfile.role === 'admin' || userProfile.role === 'management';
-      document.getElementById('leads-table-body').innerHTML = allLeadsCache.map(l => `
-        <tr>
-          <td class="py-3 font-mono text-xs">${l.lead_code}</td>
-          <td class="py-3">${l.clinic_name}</td>
-          <td class="py-3 text-blue-400"><a href="${l.website}" target="_blank">${l.website}</a></td>
-          <td class="py-3 text-xs">${l.owner_name || '-'}<br><span class="text-zinc-400">${l.owner_email || l.general_email || ''}</span></td>
-          <td class="py-3 text-xs text-zinc-400">${l.profiles?.full_name || '-'}</td>
-          <td class="py-3"><span class="px-2 py-0.5 rounded text-xs ${l.audit_status === 'approved' ? 'bg-emerald-900 text-emerald-300' : l.audit_status === 'rejected' ? 'bg-red-900 text-red-300' : 'bg-amber-900 text-amber-300'}">${l.audit_status}</span></td>
-          <td class="py-3">
-            ${canAudit ? `
-              <button onclick="auditLead(${l.id}, 'approved')" class="text-xs bg-emerald-700 hover:bg-emerald-600 px-2 py-1 rounded mr-1">Approve</button>
-              <button onclick="auditLead(${l.id}, 'rejected')" class="text-xs bg-red-700 hover:bg-red-600 px-2 py-1 rounded">Reject</button>
-            ` : '-'}
-          </td>
-        </tr>
       `).join('');
     }
 
-    async function auditLead(id, status) {
-      await db.from('leads').update({ audit_status: status }).eq('id', id);
-      loadLeads();
-    }
-
-    function exportApprovedLeadsCSV() {
-      const approved = allLeadsCache.filter(l => l.audit_status === 'approved');
-      if (!approved.length) return alert("No approved leads available to export.");
-      const headers = ["Lead-ID", "Clinic Name", "Website", "Owner Name", "Owner Email", "General Email", "Submitted By"];
-      const rows = approved.map(l => [l.lead_code, l.clinic_name, l.website, l.owner_name, l.owner_email, l.general_email, l.profiles?.full_name].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(","));
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
-      const link = document.createElement("a");
-      link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", `Webnocks_Approved_Leads_${new Date().toISOString().split('T')[0]}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    async function updateMyPaymentDetails(e) {
-      e.preventDefault();
-      const val = document.getElementById('my-bank-upi').value.trim();
-      await db.from('profiles').update({ bank_or_upi: val }).eq('id', currentUser.id);
-      alert("Payment details updated!");
-      loadManagementData();
-    }
-
+    function autoCalcINR() { document.getElementById('salary-amount').value = ((document.getElementById('salary-leads').value || 0) * 0.50).toFixed(2); }
+    async function updateMyPaymentDetails(e) { e.preventDefault(); await db.from('profiles').update({ bank_or_upi: document.getElementById('my-bank-upi').value.trim() }).eq('id', currentUser.id); alert("Saved!"); }
     async function submitSalary(e) {
       e.preventDefault();
       await db.from('salary_logs').insert([{
-        user_id: document.getElementById('salary-user').value,
-        approved_leads_count: document.getElementById('salary-leads').value,
-        amount_inr: document.getElementById('salary-amount').value,
-        remarks: document.getElementById('salary-remarks').value,
-        updated_by: currentUser.id
+        user_id: document.getElementById('salary-user').value, approved_leads_count: document.getElementById('salary-leads').value,
+        amount_inr: document.getElementById('salary-amount').value, remarks: document.getElementById('salary-remarks').value, updated_by: currentUser.id
       }]);
-      document.getElementById('salary-form').reset();
+      e.target.reset();
       loadSalaries();
     }
-
     async function loadSalaries() {
       const { data } = await db.from('salary_logs').select('*, profiles:user_id(full_name)').order('entry_date', { ascending: false });
       document.getElementById('salary-table-body').innerHTML = (data || []).map(s => `
-        <tr>
-          <td class="py-3">${s.entry_date}</td>
-          <td class="py-3">${s.profiles?.full_name || '-'}</td>
-          <td class="py-3">${s.approved_leads_count}</td>
-          <td class="py-3 font-semibold text-emerald-400">₹${s.amount_inr}</td>
-          <td class="py-3 text-zinc-400">${s.remarks || '-'}</td>
-        </tr>
+        <tr><td class="py-3">${s.entry_date}</td><td class="py-3">${s.profiles?.full_name || '-'}</td><td class="py-3">${s.approved_leads_count}</td><td class="py-3 font-bold text-emerald-400">₹${s.amount_inr}</td><td class="py-3 text-zinc-400">${s.remarks || '-'}</td></tr>
       `).join('');
     }
+
+    async function loadInviteOTP() {
+      const { data } = await db.from('app_settings').select('value').eq('key', 'invite_code').single();
+      if (data) document.getElementById('admin-invite-otp').value = data.value;
+    }
+    function generateRandomOTP() { document.getElementById('admin-invite-otp').value = 'WN-' + Math.floor(100000 + Math.random() * 900000); }
+    async function updateInviteOTP(e) { e.preventDefault(); await db.from('app_settings').upsert([{ key: 'invite_code', value: document.getElementById('admin-invite-otp').value.trim() }]); alert("Invite OTP Updated!"); }
 
     async function loadManagementData() {
       const { data } = await db.from('profiles').select('*').order('joining_date', { ascending: false });
-      document.getElementById('salary-user').innerHTML = (data || []).map(u => `<option value="${u.id}">${u.full_name} (${u.role})</option>`).join('');
+      allProfilesCache = data || [];
+      const userOpts = allProfilesCache.map(u => `<option value="${u.id}">${u.full_name} (${u.role})</option>`).join('');
+      document.getElementById('salary-user').innerHTML = userOpts;
+      document.getElementById('lead-assignee').innerHTML = `<option value="AUTO">Assign: Auto-Assign (Round Robin)</option>` + userOpts;
 
-      document.getElementById('mgmt-table-body').innerHTML = (data || []).map(u => `
+      document.getElementById('mgmt-table-body').innerHTML = allProfilesCache.map(u => `
         <tr>
+          <td class="py-3"><div class="font-medium">${u.full_name}</div><div class="text-xs text-zinc-400">${u.email}</div></td>
           <td class="py-3">
-            <div class="font-medium">${u.full_name}</div>
-            <div class="text-xs text-zinc-400">${u.email}</div>
-          </td>
-          <td class="py-3">
-            <select onchange="updateUserRole('${u.id}', this.value)" class="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs">
-              <option value="freelancer" ${u.role === 'freelancer' ? 'selected' : ''}>Freelancer</option>
-              <option value="management" ${u.role === 'management' ? 'selected' : ''}>Management</option>
+            <select onchange="updateUserRole('${u.id}', this.value)" class="bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-xs">
+              <option value="freelancer" ${u.role === 'freelancer' ? 'selected' : ''}>Agent / Freelancer</option>
+              <option value="management" ${u.role === 'management' ? 'selected' : ''}>Manager</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
             </select>
           </td>
-          <td class="py-3">
-            <span class="px-2 py-0.5 rounded text-xs ${u.is_approved ? 'bg-emerald-950 text-emerald-400' : 'bg-red-950 text-red-400'}">
-              ${u.is_approved ? 'Approved' : 'Blocked'}
-            </span>
-          </td>
+          <td class="py-3"><span class="px-2 py-0.5 rounded text-xs ${u.is_approved ? 'bg-emerald-950 text-emerald-400' : 'bg-red-950 text-red-400'}">${u.is_approved ? 'Active' : 'Blocked'}</span></td>
           <td class="py-3 font-mono text-xs">${u.bank_or_upi || '-'}</td>
-          <td class="py-3">
-            <button onclick="toggleApproval('${u.id}', ${!u.is_approved})" class="text-xs px-3 py-1 rounded ${u.is_approved ? 'bg-red-800 hover:bg-red-700' : 'bg-emerald-700 hover:bg-emerald-600'}">
-              ${u.is_approved ? 'Block Access' : 'Approve Login'}
-            </button>
-          </td>
+          <td class="py-3"><button onclick="toggleApproval('${u.id}', ${!u.is_approved})" class="text-xs px-3 py-1 rounded-lg ${u.is_approved ? 'bg-red-800' : 'bg-emerald-700'}">${u.is_approved ? 'Block' : 'Approve'}</button></td>
         </tr>
       `).join('');
     }
 
-    async function toggleApproval(userId, newStatus) {
-      await db.from('profiles').update({ is_approved: newStatus }).eq('id', userId);
-      loadManagementData();
+    async function toggleApproval(id, st) { await db.from('profiles').update({ is_approved: st }).eq('id', id); loadManagementData(); }
+    async function updateUserRole(id, role) { await db.from('profiles').update({ role }).eq('id', id); loadManagementData(); }
+    async function loadAuditLogs() {
+      const { data } = await db.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(30);
+      document.getElementById('audit-logs-list').innerHTML = (data || []).map(l => `
+        <div class="flex justify-between bg-zinc-900/90 p-2.5 rounded-lg border border-white/5">
+          <span><strong class="text-purple-300">${l.user_name}</strong>: ${l.action} — <span class="text-zinc-300">${l.details}</span></span>
+          <span class="text-zinc-500 font-mono">${new Date(l.created_at).toLocaleString()}</span>
+        </div>
+      `).join('');
     }
-
-    async function updateUserRole(userId, newRole) {
-      await db.from('profiles').update({ role: newRole }).eq('id', userId);
-      loadManagementData();
-    }
+    function openBulkCampaignModal() { document.getElementById('bulk-modal').classList.remove('hidden'); document.getElementById('bulk-modal').classList.add('flex'); }
   </script>
 </body>
 </html>
