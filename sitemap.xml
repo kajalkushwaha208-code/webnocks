@@ -2,30 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://webnocks.work/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-04</lastmod>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://webnocks.work/seo-services.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://webnocks.work/web-development.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://webnocks.work/ai-automation.html</loc>
-    <lastmod>2026-11-29</lastmod>
-  </url>
-  <url>
-    <loc>https://webnocks.work/blog-seo-cost-india.html</loc>
-    <lastmod>2026-11-29</lastmod>
-  </url>
-  <url>
-    <loc>https://webnocks.work/blog-ai-chatbot-business.html</loc>
-    <lastmod>2026-11-29</lastmod>
-  </url>
-  <url>
-    <loc>https://webnocks.work/blog-website-cost-india.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.9</priority>
   </url>
 </urlset>
