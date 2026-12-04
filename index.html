@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Webnocks | Global SEO, High-Converting Web Development & AI Automation Agency</title>
-  <meta name="description" content="Webnocks is a global digital growth studio delivering technical SEO, conversion-engineered web development, and 24/7 AI automation systems for ambitious brands worldwide." />
+  <meta name="description" content="Webnocks is a global digital growth studio delivering technical SEO, conversion-engineered web development, and AI automation systems for ambitious brands worldwide." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://webnocks.work/" />
   <meta property="og:type" content="website" />
@@ -63,8 +63,8 @@
     .hero h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.08; margin-bottom: 22px; max-width: 880px; }
     .hero p { font-size: 19px; color: var(--text2); max-width: 680px; margin-bottom: 36px; }
     .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--border); }
-    .metric h3 { font-size: 36px; color: var(--gold); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--border); }
+    .metric h3 { font-size: 26px; color: var(--gold); margin-bottom: 4px; }
     .metric p { font-size: 14px; color: var(--text2); margin: 0; }
 
     /* Grids & Cards */
@@ -77,23 +77,32 @@
     .card ul li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .card ul li::before { content: "✓ "; color: var(--gold); font-weight: 700; }
 
-    /* Case Studies */
+    /* Sample Projects */
     .case-badge { font-size: 12px; color: var(--blue-l); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
-    .stat-pill { display: inline-block; background: rgba(201,168,76,0.12); color: var(--gold-l); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+    .stat-pill { display: inline-block; background: rgba(201,168,76,0.12); color: var(--gold-l); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .sample-note { font-size: 12px; color: var(--text2); margin-top: 12px; margin-bottom: 0 !important; opacity: 0.8; }
 
-    /* Global Engagement Models (No INR) */
+    /* Global Engagement Models */
     .price-tag { font-size: 28px; font-weight: 700; color: var(--gold); margin: 12px 0; }
     .price-tag span { font-size: 14px; color: var(--text2); font-weight: 400; }
 
-    /* Team Grid */
-    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .team-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
-    .team-card h4 { font-size: 18px; color: var(--text); margin-bottom: 4px; }
-    .team-role { font-size: 13px; color: var(--gold); font-weight: 500; margin-bottom: 10px; display: block; }
-    .team-card p { font-size: 13.5px; color: var(--text2); }
+    /* Founder Card */
+    .founder-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 680px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .photo-placeholder { width: 110px; height: 110px; border-radius: 50%; border: 1.5px dashed var(--gold); background: rgba(201,168,76,0.06); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; color: var(--gold); padding: 10px; flex-shrink: 0; }
+    .founder-info h4 { font-size: 24px; color: var(--text); margin-bottom: 4px; }
+    .team-role { font-size: 14px; color: var(--gold); font-weight: 500; margin-bottom: 10px; display: block; }
+    .founder-info p { font-size: 15px; color: var(--text2); }
 
-    /* Contact / CTA Box */
+    /* Contact Form & Floating WhatsApp */
     .cta-box { background: linear-gradient(135deg, var(--bg3), #121426); border: 1px solid var(--gold); border-radius: 20px; padding: 52px 36px; text-align: center; }
+    .contact-form { max-width: 580px; margin: 28px auto 0; text-align: left; display: grid; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .contact-form input, .contact-form textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--text); font-family: inherit; font-size: 15px; outline: none; }
+    .contact-form input:focus, .contact-form textarea:focus { border-color: var(--gold); }
+    .wa-float { position: fixed; bottom: 24px; right: 24px; z-index: 999; background: #25D366; color: #050508; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(37, 211, 102, 0.35); transition: transform 0.25s ease; }
+    .wa-float:hover { transform: scale(1.08); }
+
     footer { border-top: 1px solid var(--border); padding: 48px 0; color: var(--text2); font-size: 14px; }
     .footer-flex { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
   </style>
@@ -105,9 +114,9 @@
       <a href="index.html" class="logo serif">WEBNOCKS<span>.</span></a>
       <nav class="nav-links">
         <a href="#services">Solutions</a>
-        <a href="#work">Case Studies</a>
+        <a href="#work">Sample Projects</a>
         <a href="#engagement">Global Plans</a>
-        <a href="#team">Leadership</a>
+        <a href="#team">Founder</a>
         <a href="#contact" class="btn btn-g">Book Free Audit</a>
       </nav>
     </div>
@@ -120,13 +129,13 @@
       <p>We partner with ambitious e-commerce brands, healthcare practices, and B2B enterprises across Australia, the UK, North America, and Europe to turn website traffic into predictable revenue.</p>
       <div class="hero-cta">
         <a href="#contact" class="btn btn-g">Request Custom Video Audit</a>
-        <a href="#work" class="btn btn-o">Explore Global Case Studies</a>
+        <a href="#work" class="btn btn-o">Explore Sample Blueprints</a>
       </div>
       <div class="metrics">
-        <div class="metric"><h3 class="serif">+148%</h3><p>Average Organic Revenue Lift</p></div>
-        <div class="metric"><h3 class="serif">&lt;1.4s</h3><p>Mobile Core Web Vitals Load Speed</p></div>
-        <div class="metric"><h3 class="serif">24/7</h3><p>Autonomous AI Lead & Booking Agents</p></div>
-        <div class="metric"><h3 class="serif">4 Continents</h3><p>Active Client Delivery Footprint</p></div>
+        <div class="metric"><h3 class="serif">Mobile-first builds</h3><p>Engineered for fast smartphone checkouts</p></div>
+        <div class="metric"><h3 class="serif">&lt;1.4s</h3><p>Target Mobile Core Web Vitals Load Speed</p></div>
+        <div class="metric"><h3 class="serif">24-hour audit turnaround</h3><p>Custom store & SEO breakdown delivered fast</p></div>
+        <div class="metric"><h3 class="serif">USD/AUD/GBP billing</h3><p>Transparent international invoicing</p></div>
       </div>
     </div>
   </section>
@@ -173,27 +182,30 @@
 
   <section id="work">
     <div class="wrap">
-      <span class="tag">Proven Results</span>
-      <h2 class="serif">Recent Global Client Transformations</h2>
-      <p class="lead">Real performance benchmarks delivered for international brands across competitive markets.</p>
+      <span class="tag">Capabilities Showcase</span>
+      <h2 class="serif">Sample Projects & What We'd Do</h2>
+      <p class="lead">Illustrative blueprints showing how we solve speed, search visibility, and lead capture bottlenecks.</p>
       <div class="grid-3">
         <div class="card">
-          <span class="case-badge">Melbourne, Australia • E-Commerce Apparel</span>
+          <span class="case-badge">E-Commerce Apparel • Speed & UX</span>
           <h3 class="serif">Mobile Checkout & Speed Overhaul</h3>
-          <p>Eliminated third-party script bloat, redesigned mobile product pages, and streamlined one-tap checkout for an Australian fashion label.</p>
-          <span class="stat-pill">+41% Mobile Conversion Rate in 60 Days</span>
+          <p>Eliminate third-party script bloat, redesign mobile product pages, and streamline one-tap checkout flows.</p>
+          <span class="stat-pill">Goal: Improve mobile checkout speed</span>
+          <p class="sample-note">Sample scenario, not a client result</p>
         </div>
         <div class="card">
-          <span class="case-badge">Sydney & Brisbane • Multi-Clinic Healthcare</span>
+          <span class="case-badge">Multi-Clinic Healthcare • Local SEO & AI</span>
           <h3 class="serif">High-Intent Local SEO & AI Booking</h3>
-          <p>Deployed local authority landing pages and a 24/7 AI patient concierge to capture after-hours implant and cosmetic inquiries.</p>
-          <span class="stat-pill">3.2× Qualified Bookings • $0 Extra Ad Spend</span>
+          <p>Deploy local treatment landing pages paired with an automated patient concierge to capture after-hours inquiries.</p>
+          <span class="stat-pill">Goal: Capture after-hours booking inquiries</span>
+          <p class="sample-note">Sample scenario, not a client result</p>
         </div>
         <div class="card">
-          <span class="case-badge">London & Austin • B2B SaaS & Wholesale</span>
+          <span class="case-badge">B2B SaaS & Wholesale • Search & CRM</span>
           <h3 class="serif">Automated Lead Engine & Technical SEO</h3>
-          <p>Built programmatic solution pages paired with an automated AI lead qualification workflow integrated directly into HubSpot.</p>
-          <span class="stat-pill">+185% Organic Demo Pipeline in 4 Months</span>
+          <p>Build high-intent solution pages paired with an automated lead qualification workflow connected to your CRM.</p>
+          <span class="stat-pill">Goal: Automate inbound lead qualification</span>
+          <p class="sample-note">Sample scenario, not a client result</p>
         </div>
       </div>
     </div>
@@ -244,19 +256,16 @@
 
   <section id="team">
     <div class="wrap">
-      <span class="tag">Global Advisory & Delivery Team</span>
-      <h2 class="serif">Dedicated Specialists Behind Every Campaign</h2>
-      <p class="lead">A cross-functional leadership and strategy team aligned with international business hours.</p>
-      <div class="team-grid">
-        <div class="team-card"><h4>Oliver Hayes</h4><span class="team-role">Head of E-Commerce Growth</span><p>Specializes in Shopify/WooCommerce conversion rate optimization and revenue scaling for APAC & UK brands.</p></div>
-        <div class="team-card"><h4>Jack Harrison</h4><span class="team-role">Digital Strategy Partner</span><p>Leads enterprise growth roadmaps, technical audits, and multi-channel client acquisition strategies.</p></div>
-        <div class="team-card"><h4>Noah Bennett</h4><span class="team-role">Technical SEO Director</span><p>Architects high-intent search funnels, schema systems, and international domain authority campaigns.</p></div>
-        <div class="team-card"><h4>Grace Taylor</h4><span class="team-role">Client Success & Partnerships</span><p>Ensures seamless onboarding, transparent milestone delivery, and executive reporting across time zones.</p></div>
-        <div class="team-card"><h4>Liam Carter</h4><span class="team-role">AI Solutions Architect</span><p>Designs 24/7 RAG chatbots, automated booking agents, and CRM workflow integrations.</p></div>
-        <div class="team-card"><h4>Ethan Walker</h4><span class="team-role">Lead Web Performance Engineer</span><p>Focuses on sub-second mobile load times, Core Web Vitals, and resilient full-stack web architecture.</p></div>
-        <div class="team-card"><h4>Chloe Parker</h4><span class="team-role">Brand & UX Conversion Lead</span><p>Crafts trust-building interfaces and frictionless buyer journeys tailored to Western consumer psychology.</p></div>
-        <div class="team-card"><h4>Lucas Miller</h4><span class="team-role">B2B & Healthcare Growth Lead</span><p>Scales high-value appointment pipelines for dental clinics, medical practices, and B2B firms.</p></div>
-        <div class="team-card"><h4>Sophie Brooks</h4><span class="team-role">Global Operations & Talent Lead</span><p>Coordinates distributed engineering squads to guarantee on-time delivery for every global sprint.</p></div>
+      <span class="tag">Leadership</span>
+      <h2 class="serif">Built on Direct Founder Accountability</h2>
+      <p class="lead">Every strategy, audit, and technical build is personally overseen from day one.</p>
+      <div class="founder-card">
+        <div class="photo-placeholder">Founder Photo<br>Placeholder</div>
+        <div class="founder-info">
+          <h4 class="serif">Abhijeet Singh Kushwaha</h4>
+          <span class="team-role">Founder, Webnocks</span>
+          <p>Digital growth strategist and full-stack builder focused on fast e-commerce storefronts, technical SEO, and practical AI automation. Directly leads client audits and delivery for international brands.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -266,14 +275,26 @@
       <div class="cta-box">
         <span class="tag">Complimentary Growth Assessment</span>
         <h2 class="serif">Ready to Scale Your Store or Practice Globally?</h2>
-        <p style="color:var(--text2);max-width:600px;margin:0 auto 28px;">Send us your website URL and target market. Our strategy team will prepare a custom 5-minute Loom/PDF conversion & SEO audit within 24 hours—zero obligation.</p>
-        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-          <a href="mailto:hello@webnocks.work?subject=Global%20Website%20Audit%20Request" class="btn btn-g">Email: hello@webnocks.work</a>
-          <a href="mailto:sales@webnocks.work?subject=Project%20Inquiry%20-%20Webnocks" class="btn btn-o">Contact Global Sales</a>
-        </div>
+        <p style="color:var(--text2);max-width:600px;margin:0 auto;">Share your website URL and goals below. We will send a custom conversion & SEO audit within 24 hours—zero obligation.</p>
+        
+        <!-- Replace YOUR_FORMSPREE_ID with your actual Formspree endpoint ID (e.g. https://formspree.io/f/xabcdefg) -->
+        <form class="contact-form" action="https://formspree.io/f/YOUR_FORMSPREE_ID" method="POST">
+          <div class="form-row">
+            <input type="text" name="name" placeholder="Your Name *" required />
+            <input type="email" name="email" placeholder="Work Email *" required />
+          </div>
+          <input type="url" name="website" placeholder="Website URL (e.g. https://yourstore.com) *" required />
+          <textarea name="message" rows="4" placeholder="Tell us about your store, traffic goals, or what you'd like to improve..." required></textarea>
+          <button type="submit" class="btn btn-g" style="width:100%;">Send Audit Request</button>
+        </form>
       </div>
     </div>
   </section>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/917068252052?text=Hi%20Abhijeet%2C%20I%20visited%20Webnocks.work%20and%20would%20like%20to%20discuss%20a%20project." class="wa-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+  </a>
 
   <footer>
     <div class="wrap footer-flex">
